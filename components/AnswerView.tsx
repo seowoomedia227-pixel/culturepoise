@@ -11,7 +11,7 @@ export function AnswerView({ result }: { result: AskResult }) {
       <p className="text-sm text-muted">질문: {result.question}</p>
       <p className="mt-3 text-[15px] leading-[1.9] text-ink">{result.answer}</p>
       {result.privacyNotice && (
-        <p className="mt-3 text-sm text-clay">질문에 있던 개인정보는 지우고 처리했어요. 개인정보는 입력하지 마세요.</p>
+        <p className="mt-3 text-sm text-clay-deep">질문에 있던 개인정보는 지우고 처리했어요. 개인정보는 입력하지 마세요.</p>
       )}
       <div className="mt-4 empty:hidden">
         {result.booking && (

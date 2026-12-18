@@ -88,13 +88,17 @@ export async function readFieldDetail(key: FieldKey) {
       .select("id, field_key, name, description, target, capacity, duration, fee, status, booking_url")
       .eq("field_key", key)
       .eq("visibility", "public")
-      .order("sort_order"),
+      .order("sort_order")
+      .order("name") // 순서 번호가 같으면 이름순
+      .order("id"),
     db
       .from("records")
       .select("id, field_key, title, detail")
       .eq("field_key", key)
       .eq("visibility", "public")
-      .order("sort_order"),
+      .order("sort_order")
+      .order("title")
+      .order("id"),
   ]);
   const error = field.error ?? programs.error ?? records.error;
   if (error) throw new Error(`분야 자료를 불러오지 못했습니다: ${error.message}`);

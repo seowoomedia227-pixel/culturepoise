@@ -39,7 +39,7 @@ export function TestQuestion() {
             <AnswerView result={state.result} />
           </div>
         )}
-        {!pending && state && !state.ok && <p className="text-sm text-clay">{state.message}</p>}
+        {!pending && state && !state.ok && <p className="text-sm text-clay-deep">{state.message}</p>}
       </div>
     </form>
   );

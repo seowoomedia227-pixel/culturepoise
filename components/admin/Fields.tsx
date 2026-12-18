@@ -21,7 +21,7 @@ export function TextInput({
     <label className="block">
       <span className={labelClass}>
         {label}
-        {required && <span className="text-clay"> *</span>}
+        {required && <span className="text-clay-deep"> *</span>}
       </span>
       <input
         name={name}
@@ -98,7 +98,7 @@ export function StatusSelect({ defaultValue }: { defaultValue?: string }) {
 
 export function VisibilityTag({ visibility }: { visibility: string }) {
   return visibility === "public" ? (
-    <span className="border border-forest/50 px-1.5 py-0.5 text-[11px] font-semibold text-forest">공개</span>
+    <span className="border border-forest/50 px-1.5 py-0.5 text-[11px] font-semibold text-forest-deep">공개</span>
   ) : (
     <span className="border border-muted/50 px-1.5 py-0.5 text-[11px] font-semibold text-muted">관리자 전용</span>
   );

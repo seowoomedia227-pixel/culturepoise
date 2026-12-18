@@ -7,4 +7,4 @@ export const primaryButtonClass =
 export const secondaryButtonClass =
   "inline-flex items-center justify-center border border-rule bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-ink disabled:opacity-50";
 export const dangerButtonClass =
-  "inline-flex items-center justify-center border border-clay/50 px-4 py-2 text-sm font-semibold text-clay hover:bg-clay hover:text-white disabled:opacity-50";
+  "inline-flex items-center justify-center border border-clay/50 px-4 py-2 text-sm font-semibold text-clay-deep hover:bg-clay-deep hover:text-white disabled:opacity-50";

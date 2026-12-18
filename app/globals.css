@@ -14,6 +14,10 @@
   --color-mustard: #e9b824;    /* 명함 로고 노랑 */
   --color-forest: #3f9a6b;     /* 명함 로고 초록 */
   --color-clay: #e0662f;       /* 명함 로고 주황 */
+  /* 로고 색은 점·선에만 쓰고, 글자에는 읽기 쉽게 더 짙은 색을 쓴다 (종이색 바탕에서 대비 4.5:1 이상) */
+  --color-mustard-deep: #866504;
+  --color-forest-deep: #2c7a52;
+  --color-clay-deep: #b5481a;
 }
 
 body {
@@ -67,5 +71,5 @@ body {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-clay);
+  color: var(--color-clay-deep);
 }

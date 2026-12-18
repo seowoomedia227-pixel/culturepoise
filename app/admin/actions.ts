@@ -14,6 +14,11 @@ import { parseField, parseProgram, parseRecord, parseSettings, parseSiteContent 
 export type ActionResult = { ok: boolean; message: string } | null;
 
 const SAVED: ActionResult = { ok: true, message: "저장했어요. 방문자 화면에도 반영됐어요." };
+// 고치려던 자료가 그사이 지워졌을 때 (다른 탭에서 삭제, 백업 복구 등)
+const GONE: ActionResult = {
+  ok: false,
+  message: "이미 지워진 자료라 저장하지 못했어요. 쓰던 내용을 복사해 두고, 새로고침한 뒤 새로 추가해 주세요.",
+};
 const FAILED = (what: string): ActionResult => ({ ok: false, message: `${what}에 실패했어요. 잠시 뒤 다시 시도해 주세요.` });
 
 function idOf(form: FormData): string | null {
@@ -26,11 +31,12 @@ export async function saveProgram(_prev: ActionResult, form: FormData): Promise<
   const parsed = parseProgram(form);
   if (!parsed.ok) return parsed;
   const id = idOf(form);
-  const { error } = id
-    ? await supabase.from("programs").update(parsed.value).eq("id", id)
-    : await supabase.from("programs").insert(parsed.value);
+  const { data, error } = id
+    ? await supabase.from("programs").update(parsed.value).eq("id", id).select("id")
+    : await supabase.from("programs").insert(parsed.value).select("id");
   if (error) return FAILED("저장");
   updateTag(PUBLIC_CONTENT_TAG);
+  if (data.length === 0) return GONE;
   return SAVED;
 }
 
@@ -49,11 +55,12 @@ export async function saveRecord(_prev: ActionResult, form: FormData): Promise<A
   const parsed = parseRecord(form);
   if (!parsed.ok) return parsed;
   const id = idOf(form);
-  const { error } = id
-    ? await supabase.from("records").update(parsed.value).eq("id", id)
-    : await supabase.from("records").insert(parsed.value);
+  const { data, error } = id
+    ? await supabase.from("records").update(parsed.value).eq("id", id).select("id")
+    : await supabase.from("records").insert(parsed.value).select("id");
   if (error) return FAILED("저장");
   updateTag(PUBLIC_CONTENT_TAG);
+  if (data.length === 0) return GONE;
   return SAVED;
 }
 
@@ -72,8 +79,8 @@ export async function saveField(_prev: ActionResult, form: FormData): Promise<Ac
   const parsed = parseField(form);
   if (!parsed.ok) return parsed;
   const { key, ...rest } = parsed.value;
-  const { error } = await supabase.from("fields").update(rest).eq("key", key);
-  if (error) return FAILED("저장");
+  const { data, error } = await supabase.from("fields").update(rest).eq("key", key).select("key");
+  if (error || data.length === 0) return FAILED("저장");
   updateTag(PUBLIC_CONTENT_TAG);
   return SAVED;
 }
@@ -92,8 +99,8 @@ export async function saveSettings(_prev: ActionResult, form: FormData): Promise
   const { supabase } = await requireAdmin();
   const parsed = parseSettings(form);
   if (!parsed.ok) return parsed;
-  const { error } = await supabase.from("settings").update(parsed.value).eq("id", 1);
-  if (error) return FAILED("저장");
+  const { data, error } = await supabase.from("settings").update(parsed.value).eq("id", 1).select("id");
+  if (error || data.length === 0) return FAILED("저장");
   refresh(); // 설정은 캐시하지 않으므로 관리자 화면만 새로 읽는다
   return { ok: true, message: "저장했어요. 방문자가 질문창을 새로 열 때부터 적용돼요." };
 }

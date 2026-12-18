@@ -44,7 +44,7 @@ export function ActionForm({
           {pending ? "저장 중…" : submitLabel}
         </button>
         {state && (
-          <p role="status" className={`text-sm ${state.ok ? "text-forest" : "text-clay"}`}>
+          <p role="status" className={`text-sm ${state.ok ? "text-forest-deep" : "text-clay-deep"}`}>
             {state.message}
           </p>
         )}
@@ -70,7 +70,7 @@ export function DeleteButton({ action, id, label }: { action: Action; id: string
       <button type="submit" disabled={pending} className={dangerButtonClass}>
         {pending ? "삭제 중…" : "삭제"}
       </button>
-      {state && !state.ok && <p className="text-sm text-clay">{state.message}</p>}
+      {state && !state.ok && <p className="text-sm text-clay-deep">{state.message}</p>}
     </form>
   );
 }

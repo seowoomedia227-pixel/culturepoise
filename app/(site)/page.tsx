@@ -21,10 +21,10 @@ export default async function Home() {
       {/* 표지 */}
       <section className="rise">
         <p className="kicker">Local Content · Publishing · Craft</p>
-        <h1 className="mt-5 font-serif text-[1.9rem] font-bold leading-[1.35] tracking-tight text-navy sm:text-[2.3rem]">
+        <h1 className="mt-5 whitespace-pre-line font-serif text-[1.9rem] font-bold leading-[1.35] tracking-tight text-navy sm:text-[2.3rem]">
           {content.tagline}
         </h1>
-        {content.intro && <p className="mt-6 text-[15px] leading-[1.9] text-muted">{content.intro}</p>}
+        {content.intro && <p className="mt-6 whitespace-pre-line text-[15px] leading-[1.9] text-muted">{content.intro}</p>}
         {content.representative && (
           <p className="mt-6 flex items-center gap-3 text-sm text-ink">
             <span className="h-px w-8 bg-ink/40" aria-hidden />
@@ -93,7 +93,7 @@ export default async function Home() {
           <span className="block font-serif text-5xl leading-none text-mustard" aria-hidden>
             “
           </span>
-          <blockquote className="mx-auto -mt-2 max-w-md font-serif text-xl leading-[1.7] text-navy">
+          <blockquote className="mx-auto -mt-2 max-w-md whitespace-pre-line font-serif text-xl leading-[1.7] text-navy">
             {content.quote}
           </blockquote>
           <figcaption className="mt-4 text-xs tracking-[0.12em] text-muted">컬처포이즈 소개글에서</figcaption>

@@ -2,7 +2,7 @@
 // AI 질문창: 질문 입력, 남은 횟수, 답변과 안내 버튼, '답변이 틀렸어요'.
 // AI를 쓸 수 없거나 오늘 횟수를 다 쓰면 안내와 연락처 버튼으로 바뀐다.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnswerView, type AskResult } from "@/components/AnswerView";
 import { ContactButtons } from "@/components/ContactButtons";
 import { MAX_QUESTION_LENGTH, type AskAnswer, type AskStatus } from "@/lib/ai/types";
@@ -11,6 +11,7 @@ import { kstDay } from "@/lib/kst";
 import type { FieldKey } from "@/lib/site";
 
 const COUNT_KEY = "cp-ask-count";
+const RECHECK_MS = 60_000;
 
 function readCount(): number {
   try {
@@ -37,18 +38,42 @@ export function AskBox({ field, faq }: { field: FieldKey; faq: string[] }) {
   const [message, setMessage] = useState("");
   const [reported, setReported] = useState(false);
 
+  const available = useRef(false);
+
+  useEffect(() => {
+    available.current = status?.available ?? false;
+  }, [status]);
+
+  // 처음 열 때, 화면으로 돌아왔을 때, 인터넷이 다시 연결됐을 때 이용 가능 여부와 남은 횟수를 확인한다.
+  // 화면을 계속 켜 둔 경우에는 자정이 지났거나 AI를 쓸 수 없는 동안에만 1분마다 다시 확인한다.
   useEffect(() => {
     let active = true;
-    fetch("/api/ask")
-      .then((res) => (res.ok ? (res.json() as Promise<AskStatus>) : Promise.reject()))
-      .catch((): AskStatus => ({ available: false, limit: 0 }))
-      .then((next) => {
-        if (!active) return;
-        setUsed(readCount());
-        setStatus(next);
-      });
+    let day = kstDay();
+    async function check() {
+      day = kstDay();
+      const next = await fetch("/api/ask")
+        .then((res) => (res.ok ? (res.json() as Promise<AskStatus>) : null))
+        .catch(() => null);
+      if (!active) return;
+      setUsed(readCount());
+      // 다시 확인하다 생긴 잠깐의 통신 오류로는 쓰던 질문창을 닫지 않는다
+      setStatus((prev) => next ?? prev ?? { available: false, limit: 0 });
+    }
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible" && (!available.current || day !== kstDay())) check();
+    }, RECHECK_MS);
+
+    check();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", check);
     return () => {
       active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", check);
     };
   }, []);
 
@@ -134,7 +159,7 @@ export function AskBox({ field, faq }: { field: FieldKey; faq: string[] }) {
             </div>
           </div>
         )}
-        {message && <p className="text-sm text-clay">{message}</p>}
+        {message && <p className="text-sm text-clay-deep">{message}</p>}
       </div>
 
       {!status.available ? (

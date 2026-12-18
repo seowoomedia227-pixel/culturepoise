@@ -27,7 +27,7 @@ async function AiEditor() {
     getTodayUsage().catch(() => null),
   ]);
   if (settings.error || feedback.error || usedToday === null) {
-    return <p className="text-sm text-clay">AI 상담 정보를 불러오지 못했어요. 새로고침해 주세요.</p>;
+    return <p className="text-sm text-clay-deep">AI 상담 정보를 불러오지 못했어요. 새로고침해 주세요.</p>;
   }
   return (
     <AiPanel

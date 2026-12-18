@@ -49,9 +49,9 @@ export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
           <span className="kicker text-muted!">Field</span>
         </p>
         <h1 className="relative mt-4 font-serif text-[2rem] font-bold leading-tight tracking-tight text-navy">{field.name}</h1>
-        <p className="mt-4 font-serif text-lg leading-relaxed text-ink">{field.summary}</p>
+        <p className="mt-4 whitespace-pre-line font-serif text-lg leading-relaxed text-ink">{field.summary}</p>
         {field.intro && (
-          <p className={`mt-6 border-l-2 pl-4 text-[15px] leading-[1.9] text-muted ${borderColor(field.key)}`}>
+          <p className={`mt-6 whitespace-pre-line border-l-2 pl-4 text-[15px] leading-[1.9] text-muted ${borderColor(field.key)}`}>
             {field.intro}
           </p>
         )}
@@ -64,7 +64,7 @@ export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
             {records.map((record) => (
               <li key={record.id} className="border-b border-rule py-5">
                 <p className="font-serif text-base font-bold text-ink">{record.title}</p>
-                {record.detail && <p className="mt-1.5 text-sm leading-relaxed text-muted">{record.detail}</p>}
+                {record.detail && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted">{record.detail}</p>}
               </li>
             ))}
           </ul>
@@ -147,13 +147,13 @@ function ProgramCard({ program }: { program: Program }) {
         <h3 className="font-serif text-lg font-bold text-ink">{program.name}</h3>
         <span
           className={`shrink-0 border px-2 py-0.5 text-[11px] font-semibold tracking-wide ${
-            isActive ? "border-forest/50 text-forest" : "border-clay/50 text-clay"
+            isActive ? "border-forest/50 text-forest-deep" : "border-clay/50 text-clay-deep"
           }`}
         >
           {PROGRAM_STATUS_LABEL[program.status]}
         </span>
       </div>
-      {program.description && <p className="mt-2 text-sm leading-relaxed text-muted">{program.description}</p>}
+      {program.description && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{program.description}</p>}
 
       {details.length > 0 && (
         <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-rule pt-4 text-sm">

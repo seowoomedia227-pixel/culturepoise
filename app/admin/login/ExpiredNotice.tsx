@@ -9,7 +9,7 @@ export function ExpiredNotice() {
   return (
     <p role="alert" className="mt-6 border-l-2 border-clay pl-4 text-sm leading-relaxed text-ink">
       재설정 링크가 만료됐거나 이미 사용한 링크예요.{" "}
-      <Link href="/admin/forgot" className="text-clay underline underline-offset-4">
+      <Link href="/admin/forgot" className="text-clay-deep underline underline-offset-4">
         새 링크 받기
       </Link>
     </p>

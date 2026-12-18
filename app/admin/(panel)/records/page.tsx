@@ -34,8 +34,10 @@ async function RecordsEditor() {
   const { data, error } = await supabase
     .from("records")
     .select("id, field_key, title, detail, visibility, sort_order, updated_at")
-    .order("sort_order");
-  if (error) return <p className="text-sm text-clay">이력을 불러오지 못했어요. 새로고침해 주세요.</p>;
+    .order("sort_order")
+    .order("title")
+    .order("id");
+  if (error) return <p className="text-sm text-clay-deep">이력을 불러오지 못했어요. 새로고침해 주세요.</p>;
   const records = (data ?? []) as RecordRow[];
 
   return (

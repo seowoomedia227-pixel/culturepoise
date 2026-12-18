@@ -15,6 +15,7 @@ export default function ForgotPage() {
       {state?.sent ? (
         <p className="mt-6 text-[15px] leading-relaxed text-ink">
           등록된 관리자 이메일이라면 재설정 링크를 보냈어요. 메일의 링크를 누르면 새 비밀번호를 정할 수 있어요.
+          몇 분이 지나도 오지 않으면 스팸함을 확인하고, 한 시간쯤 뒤에 다시 요청해 주세요.
         </p>
       ) : (
         <form action={formAction} className="mt-8 space-y-5">
@@ -23,7 +24,7 @@ export default function ForgotPage() {
             <input name="email" type="email" required autoComplete="username" className={inputClass} />
           </label>
           {!pending && state?.message && (
-            <p role="alert" className="text-sm text-clay">
+            <p role="alert" className="text-sm text-clay-deep">
               {state.message}
             </p>
           )}

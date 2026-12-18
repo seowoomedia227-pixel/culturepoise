@@ -3,6 +3,7 @@
 // (1차 확인일 뿐이다. 실제 권한 확인은 각 화면과 저장 동작의 requireAdmin()이 다시 한다.)
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { AUTH_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 
 // 로그인 없이 열려야 하는 관리자 주소
 const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/forgot", "/admin/auth/confirm"];
@@ -11,6 +12,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, {
+    cookieOptions: AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();

@@ -23,13 +23,21 @@ if (!path.isAbsolute(fromProject) && fromProject.split(path.sep)[0] !== "..") {
   process.exit(1);
 }
 
-const backup = JSON.parse(await readFile(file, "utf8"));
-if (backup.app !== "culturepoise" || backup.version !== 1 || !backup.tables) {
-  console.error("컬처포이즈 백업 파일이 아니에요.");
+function stop(message) {
+  console.error(message);
   process.exit(1);
 }
 
-// 되돌리는 순서와 각 표의 기본 키 (분야를 먼저 되돌려야 프로그램·이력이 연결된다)
+const text = await readFile(file, "utf8").catch(() => stop("백업 파일을 열지 못했어요. 경로를 확인해 주세요."));
+let backup;
+try {
+  backup = JSON.parse(text);
+} catch {
+  stop("백업 파일이 손상돼 읽을 수 없어요. 다른 백업 파일을 써 주세요.");
+}
+if (backup?.app !== "culturepoise" || backup.version !== 1 || !backup.tables) stop("컬처포이즈 백업 파일이 아니에요.");
+
+// 되돌리는 표와 각 표의 기본 키
 const TABLES = [
   ["fields", "key"],
   ["site_content", "key"],
@@ -38,13 +46,24 @@ const TABLES = [
   ["records", "id"],
 ];
 
+// 빠진 표를 '자료 없음'으로 여겨 모두 지우는 일이 없도록, 온전한 파일만 받는다
+for (const [table, key] of TABLES) {
+  const rows = backup.tables[table];
+  if (!Array.isArray(rows) || rows.some((row) => row?.[key] == null)) {
+    stop(`백업 파일의 ${table} 자료가 온전하지 않아요. 아무것도 바꾸지 않았어요.`);
+  }
+}
+if (backup.tables.fields.length !== 4 || backup.tables.settings.length !== 1) {
+  stop("백업 파일의 분야나 설정이 온전하지 않아요. 아무것도 바꾸지 않았어요.");
+}
+
 const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
 });
 
 console.log(`백업 시각: ${backup.created_at}`);
 for (const [table, key] of TABLES) {
-  const rows = backup.tables[table] ?? [];
+  const rows = backup.tables[table];
   const { data: current, error } = await db.from(table).select(key);
   if (error) throw new Error(`${table} 표를 읽지 못했어요: ${error.message}`);
   const keep = new Set(rows.map((r) => String(r[key])));
@@ -52,16 +71,14 @@ for (const [table, key] of TABLES) {
   const removable = table === "programs" || table === "records" || table === "site_content";
   const toDelete = removable ? current.filter((r) => !keep.has(String(r[key]))).map((r) => r[key]) : [];
   console.log(`- ${table}: 백업 ${rows.length}건으로 덮어쓰기, 백업에 없는 ${toDelete.length}건 삭제`);
-
-  if (!apply) continue;
-  if (rows.length) {
-    const { error: upsertError } = await db.from(table).upsert(rows, { onConflict: key });
-    if (upsertError) throw new Error(`${table} 되돌리기 실패: ${upsertError.message}`);
-  }
-  if (toDelete.length) {
-    const { error: deleteError } = await db.from(table).delete().in(key, toDelete);
-    if (deleteError) throw new Error(`${table} 정리 실패: ${deleteError.message}`);
-  }
 }
 
-console.log(apply ? "되돌리기를 마쳤어요. 방문자 화면은 1시간 안에, 또는 관리자 화면에서 아무 항목이나 저장하면 바로 반영돼요." : "미리 보기였어요. 실제로 적용하려면 끝에 --apply 를 붙여 다시 실행하세요.");
+if (apply) {
+  // 자료 창고가 한 번에 처리하므로, 중간에 실패하면 아무것도 바뀌지 않는다
+  const { error } = await db.rpc("restore_backup", { p_tables: backup.tables });
+  if (error?.code) stop(`되돌리지 못했어요. 자료는 하나도 바뀌지 않았어요: ${error.message}`);
+  if (error) stop("연결이 끊겨 결과를 확인하지 못했어요. 관리자 화면에서 자료를 확인한 뒤 다시 실행해 주세요.");
+  console.log("되돌리기를 마쳤어요. 관리자 화면에서 아무 항목이나 한 번 저장해야 방문자 화면에 바로 반영돼요. (저장하지 않으면 하루까지 늦어질 수 있어요)");
+} else {
+  console.log("미리 보기였어요. 실제로 적용하려면 끝에 --apply 를 붙여 다시 실행하세요.");
+}

@@ -47,8 +47,11 @@ export async function requestPasswordReset(_prev: AuthState, form: FormData): Pr
   const { error } = await client.auth.resetPasswordForEmail(String(form.get("email") ?? "").trim(), {
     redirectTo: `${origin}/admin/auth/confirm`,
   });
-  if (error?.status === 429) return { message: "메일 요청이 너무 많아요. 한 시간쯤 뒤에 다시 시도해 주세요." };
-  // 등록된 이메일인지 아닌지는 알려 주지 않는다 (늘 같은 안내)
+  // 요청이 너무 잦다는 응답(429)은 등록된 이메일일 때만 올 수 있어, 성공했을 때와 똑같이 안내한다.
+  // (등록된 이메일인지 아닌지를 알려 주지 않기 위해. 메일이 안 올 때 할 일은 안내 문구에 있다)
+  if (error && error.status !== 429) {
+    return { message: "메일을 보내지 못했어요. 이메일 주소를 확인하고 잠시 뒤 다시 시도해 주세요." };
+  }
   return { message: "", sent: true };
 }
 

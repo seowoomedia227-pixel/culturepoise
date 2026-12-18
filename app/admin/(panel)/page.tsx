@@ -47,8 +47,10 @@ async function ProgramsEditor() {
   const { data, error } = await supabase
     .from("programs")
     .select("id, field_key, name, description, target, capacity, duration, fee, status, visibility, booking_url, sort_order, updated_at")
-    .order("sort_order");
-  if (error) return <p className="text-sm text-clay">프로그램을 불러오지 못했어요. 새로고침해 주세요.</p>;
+    .order("sort_order")
+    .order("name")
+    .order("id");
+  if (error) return <p className="text-sm text-clay-deep">프로그램을 불러오지 못했어요. 새로고침해 주세요.</p>;
   const programs = (data ?? []) as ProgramRow[];
 
   return (
@@ -79,7 +81,7 @@ async function ProgramsEditor() {
                         <span className="text-xs text-muted">{PROGRAM_STATUS_LABEL[program.status]}</span>
                         <VisibilityTag visibility={program.visibility} />
                         <span className="ml-auto text-xs text-muted">최종 수정 {formatDate(program.updated_at)}</span>
-                        {program.booking_url && <span className="text-xs text-forest">예약 링크 있음</span>}
+                        {program.booking_url && <span className="text-xs text-forest-deep">예약 링크 있음</span>}
                       </summary>
                       <div className="mt-4 space-y-4">
                         <ActionForm action={saveProgram}>

@@ -28,7 +28,7 @@ export function LoginForm() {
         <input name="password" type="password" required autoComplete="current-password" className={inputClass} />
       </label>
       {!pending && state?.message && (
-        <p role="alert" className="text-sm text-clay">
+        <p role="alert" className="text-sm text-clay-deep">
           {state.message}
         </p>
       )}

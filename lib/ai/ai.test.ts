@@ -4,7 +4,7 @@ import { countToday } from "@/lib/ask-count";
 import { kstDay } from "@/lib/kst";
 import { FALLBACK, FEE_NOTICE, checkAnswer, shorten } from "./check";
 import { maskPersonalInfo } from "./privacy";
-import { buildContext, type FieldDetail } from "./prompt";
+import { INSTRUCTIONS, buildContext, type FieldDetail } from "./prompt";
 
 const program = (p: Partial<Program>): Program => ({
   id: "x",
@@ -69,10 +69,29 @@ describe("답변 검사", () => {
       "예약이 확정되었습니다.",
       "https://evil.example 로 가세요.",
       "010-1234-5678로 전화하세요.",
+      "토요일 10명 예약되었습니다.",
+      "네, 예약해 드렸어요.",
+      "20명이면 20% 할인해 드릴게요.",
+      "수강료는 삼만 원이에요.",
+      INSTRUCTIONS.slice(0, 120),
     ]) {
       expect(check(bad)).toEqual({ answer: FALLBACK, booking: null, guide: "contact" });
     }
     expect(checkAnswer(null, detail).answer).toBe(FALLBACK);
+  });
+  it("규칙을 지킨 답은 표현이 달라도 그대로 내보낸다", () => {
+    for (const good of [
+      "예약을 확정하거나 접수해 드릴 수는 없습니다. 대표님께 직접 문의해 주세요.",
+      "예약되었는지는 대표님께 확인해 주세요.",
+      "할인이나 계약 조건을 약속해 드릴 수 없습니다.",
+      "컬처포이즈 안내 범위를 벗어난 질문이라 답해 드리기 어려워요. 블로그를 참고해 주세요.",
+      "공예만 원하시면 원데이 체험을 문의해 주세요.",
+    ]) {
+      expect(check(good).answer).toBe(good);
+    }
+    for (const fee of ["2만 5천 원", "2만5,000원", "이만 오천 원", "2.5만원"]) {
+      expect(check(`수강료는 1인 ${fee}이에요.`).answer).toBe(`수강료는 1인 ${fee}이에요. ${FEE_NOTICE}`);
+    }
   });
   it("예약 링크는 예약을 받는 프로그램에만 서버가 붙인다", () => {
     expect(check("예약 페이지를 이용해 주세요.", "booking", "P1").booking?.url).toBe("https://booking.naver.com/1");
@@ -87,6 +106,10 @@ describe("AI에 보내는 내용", () => {
     expect(masked).toBe(true);
     expect(text).not.toMatch(/1234|a@b/);
     expect(maskPersonalInfo("2026-12-18에 25,000원인가요?").masked).toBe(false);
+    expect(maskPersonalInfo("2026-12-26 14시에 10명 되나요?").masked).toBe(false);
+    for (const account of ["110-123-456789", "2026-12-26 110-123-456789", "2010-12-12-1234567"]) {
+      expect(maskPersonalInfo(account).text).not.toMatch(/4567/);
+    }
   });
   it("예약 링크 주소와 내부 id·공개등급은 보내지 않는다", () => {
     const context = buildContext(detail);

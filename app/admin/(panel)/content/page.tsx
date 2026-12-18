@@ -41,7 +41,7 @@ async function ContentEditor() {
     supabase.from("fields").select("key, name, summary, intro").order("sort_order"),
   ]);
   if (content.error || fields.error) {
-    return <p className="text-sm text-clay">소개 문구를 불러오지 못했어요. 새로고침해 주세요.</p>;
+    return <p className="text-sm text-clay-deep">소개 문구를 불러오지 못했어요. 새로고침해 주세요.</p>;
   }
   const byKey = new Map((content.data ?? []).map((row) => [row.key as string, row]));
 

@@ -12,11 +12,23 @@ export type Parsed<T> = Ok<T> | Fail;
 const MAX_SHORT = 200;
 const MAX_LONG = 2000;
 
-// 빈칸이면 null, 아니면 앞뒤 공백을 지운 글
-function text(form: FormData, name: string, max: number): string | null {
-  const value = String(form.get(name) ?? "").trim();
-  if (!value) return null;
-  return value.slice(0, max);
+const MAX_URL = 500;
+
+// 빈칸이면 null, 아니면 앞뒤 공백을 지운 글 (줄바꿈은 한 글자로 통일)
+function text(form: FormData, name: string): string | null {
+  return String(form.get(name) ?? "").replace(/\r\n/g, "\n").trim() || null;
+}
+
+// 너무 긴 글은 몰래 자르지 않고 어느 칸이 몇 글자 넘었는지 알려 준다
+function tooLong(form: FormData, limits: [name: string, label: string, max: number][]): Fail | null {
+  for (const [name, label, max] of limits) {
+    const length = text(form, name)?.length ?? 0;
+    if (length > max) {
+      const count = (n: number) => n.toLocaleString("ko-KR");
+      return { ok: false, message: `'${label}' 칸이 너무 길어요. ${count(max)}자까지 쓸 수 있는데 지금 ${count(length)}자예요.` };
+    }
+  }
+  return null;
 }
 
 function visibilityOf(form: FormData): Visibility {
@@ -50,10 +62,20 @@ export type ProgramInput = {
 export function parseProgram(form: FormData): Parsed<ProgramInput> {
   const field_key = fieldOf(form);
   if (!field_key) return { ok: false, message: "분야를 골라 주세요." };
-  const name = text(form, "name", MAX_SHORT);
+  const long = tooLong(form, [
+    ["name", "프로그램 이름", MAX_SHORT],
+    ["description", "설명", MAX_LONG],
+    ["target", "대상", MAX_SHORT],
+    ["capacity", "인원", MAX_SHORT],
+    ["duration", "소요 시간", MAX_SHORT],
+    ["fee", "수강료", MAX_SHORT],
+    ["booking_url", "네이버 예약 링크", MAX_URL],
+  ]);
+  if (long) return long;
+  const name = text(form, "name");
   if (!name) return { ok: false, message: "프로그램 이름을 입력해 주세요." };
 
-  const booking_url = text(form, "booking_url", 500);
+  const booking_url = text(form, "booking_url");
   if (booking_url) {
     let url: URL | null = null;
     try {
@@ -71,11 +93,11 @@ export function parseProgram(form: FormData): Parsed<ProgramInput> {
     value: {
       field_key,
       name,
-      description: text(form, "description", MAX_LONG) ?? "",
-      target: text(form, "target", MAX_SHORT),
-      capacity: text(form, "capacity", MAX_SHORT),
-      duration: text(form, "duration", MAX_SHORT),
-      fee: text(form, "fee", MAX_SHORT),
+      description: text(form, "description") ?? "",
+      target: text(form, "target"),
+      capacity: text(form, "capacity"),
+      duration: text(form, "duration"),
+      fee: text(form, "fee"),
       status: form.get("status") === "active" ? "active" : "planned",
       visibility: visibilityOf(form),
       booking_url,
@@ -95,14 +117,19 @@ export type RecordInput = {
 export function parseRecord(form: FormData): Parsed<RecordInput> {
   const field_key = fieldOf(form);
   if (!field_key) return { ok: false, message: "분야를 골라 주세요." };
-  const title = text(form, "title", MAX_SHORT);
+  const long = tooLong(form, [
+    ["title", "제목", MAX_SHORT],
+    ["detail", "설명", MAX_LONG],
+  ]);
+  if (long) return long;
+  const title = text(form, "title");
   if (!title) return { ok: false, message: "제목을 입력해 주세요." };
   return {
     ok: true,
     value: {
       field_key,
       title,
-      detail: text(form, "detail", MAX_LONG) ?? "",
+      detail: text(form, "detail") ?? "",
       visibility: visibilityOf(form),
       sort_order: sortOrderOf(form),
     },
@@ -114,9 +141,14 @@ export type FieldInput = { key: FieldKey; summary: string; intro: string };
 export function parseField(form: FormData): Parsed<FieldInput> {
   const key = fieldOf(form);
   if (!key) return { ok: false, message: "분야를 알 수 없어요." };
-  const summary = text(form, "summary", MAX_SHORT);
+  const long = tooLong(form, [
+    ["summary", "한 줄 소개", MAX_SHORT],
+    ["intro", "소개글", MAX_LONG],
+  ]);
+  if (long) return long;
+  const summary = text(form, "summary");
   if (!summary) return { ok: false, message: "한 줄 소개를 입력해 주세요." };
-  return { ok: true, value: { key, summary, intro: text(form, "intro", MAX_LONG) ?? "" } };
+  return { ok: true, value: { key, summary, intro: text(form, "intro") ?? "" } };
 }
 
 // 소개 문구는 정해진 항목만 고칠 수 있다
@@ -128,10 +160,15 @@ export type SiteContentInput = { key: SiteContentKey; value: string; visibility:
 export function parseSiteContent(form: FormData): Parsed<SiteContentInput> {
   const key = String(form.get("key") ?? "");
   if (!(SITE_CONTENT_KEYS as readonly string[]).includes(key)) return { ok: false, message: "항목을 알 수 없어요." };
-  return {
-    ok: true,
-    value: { key: key as SiteContentKey, value: text(form, "value", MAX_LONG) ?? "", visibility: visibilityOf(form) },
-  };
+  const long = tooLong(form, [["value", "내용", MAX_LONG]]);
+  if (long) return long;
+  const value = text(form, "value") ?? "";
+  const visibility = visibilityOf(form);
+  // 첫 화면 제목이 사라지면 무엇을 하는 곳인지 알 수 없으므로, 비우거나 숨기지 못하게 한다
+  if (key === "tagline" && (!value || visibility !== "public")) {
+    return { ok: false, message: "첫 화면 큰 제목은 비우거나 관리자 전용으로 바꿀 수 없어요." };
+  }
+  return { ok: true, value: { key: key as SiteContentKey, value, visibility } };
 }
 
 export type SettingsInput = { ai_enabled: boolean; per_browser_daily_limit: number; daily_total_limit: number };

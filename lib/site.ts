@@ -31,9 +31,9 @@ export const FIELD_NAMES: Record<FieldKey, string> = {
 // 분야마다 명함 로고의 네 가지 색 중 하나를 표시 색으로 쓴다
 export const FIELD_STYLE: Record<FieldKey, { dot: string; text: string; number: string }> = {
   publishing: { dot: "bg-navy", text: "text-navy", number: "01" },
-  craft: { dot: "bg-mustard", text: "text-[#a77f06]", number: "02" },
-  local: { dot: "bg-forest", text: "text-forest", number: "03" },
-  ai: { dot: "bg-clay", text: "text-clay", number: "04" },
+  craft: { dot: "bg-mustard", text: "text-mustard-deep", number: "02" },
+  local: { dot: "bg-forest", text: "text-forest-deep", number: "03" },
+  ai: { dot: "bg-clay", text: "text-clay-deep", number: "04" },
 };
 
 export const PROGRAM_STATUS_LABEL = {

@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         {SECTIONS.map((section, i) => (
           <section key={section.title} className="grid gap-2 border-b border-rule py-6 sm:grid-cols-[10rem_1fr] sm:gap-6">
             <h2 className="font-serif text-base font-bold text-ink">
-              <span className="mr-2 text-sm text-clay tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+              <span className="mr-2 text-sm text-clay-deep tabular-nums">{String(i + 1).padStart(2, "0")}</span>
               {section.title}
             </h2>
             <ul className="space-y-2 text-[15px] leading-[1.8] text-muted">
