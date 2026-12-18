@@ -1,17 +1,14 @@
-// 임시 글자 로고: 명함 로고의 네 가지 색을 작은 사각형으로, 이름은 명조로 표현한다.
-// 대표가 로고 이미지 파일을 주면 이 부분을 이미지로 바꾼다.
+// 컬처포이즈 로고 (원본 그대로). 누르면 첫 화면으로 간다.
 import Link from "next/link";
+import { LOGO_NAVY, LOGO_NAVY_PATH, LOGO_ORANGE, LOGO_ORANGE_PATH, LOGO_VIEWBOX } from "@/lib/logo";
 
 export function Logo() {
   return (
-    <Link href="/" className="inline-flex items-center gap-2.5" aria-label="컬처포이즈 첫 화면으로">
-      <span className="grid grid-cols-2 gap-[2px]" aria-hidden>
-        <span className="size-2 bg-mustard" />
-        <span className="size-2 bg-navy" />
-        <span className="size-2 bg-forest" />
-        <span className="size-2 bg-clay" />
-      </span>
-      <span className="font-serif text-lg font-bold tracking-tight text-navy">컬처포이즈</span>
+    <Link href="/" className="inline-flex items-center py-2" aria-label="컬처포이즈 첫 화면으로">
+      <svg viewBox={LOGO_VIEWBOX} className="h-6 w-auto" aria-hidden>
+        <path fill={LOGO_NAVY} d={LOGO_NAVY_PATH} />
+        <path fill={LOGO_ORANGE} d={LOGO_ORANGE_PATH} />
+      </svg>
     </Link>
   );
 }

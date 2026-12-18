@@ -2,7 +2,7 @@
 // 저장하는 것은 로고가 든 안내 화면 한 장뿐이다. 프로그램 자료, AI 답변, 관리자 화면은 저장하지 않고
 // 항상 인터넷에서 새로 받는다.
 // 안내 화면(app/offline.html/route.ts)을 고치면 아래 번호를 올려야 새 화면으로 바뀐다.
-const CACHE = "cp-offline-1";
+const CACHE = "cp-offline-2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

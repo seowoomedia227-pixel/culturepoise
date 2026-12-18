@@ -28,7 +28,7 @@ export const FIELD_NAMES: Record<FieldKey, string> = {
   ai: "AI 융합 콘텐츠",
 };
 
-// 분야마다 명함 로고의 네 가지 색 중 하나를 표시 색으로 쓴다
+// 분야마다 네 가지 색 중 하나를 표시 색으로 쓴다 (남색과 주황은 로고 색)
 export const FIELD_STYLE: Record<FieldKey, { dot: string; text: string; number: string }> = {
   publishing: { dot: "bg-navy", text: "text-navy", number: "01" },
   craft: { dot: "bg-mustard", text: "text-mustard-deep", number: "02" },

@@ -2,6 +2,7 @@
 // 인터넷 없이도 열려야 하므로 글꼴·이미지·스타일 파일을 따로 부르지 않고 한 장에 모두 담는다.
 // 프로그램 정보는 넣지 않는다(옛 정보를 보여 주지 않기 위해).
 // 이 화면을 고치면 public/sw.js의 CACHE 번호도 올린다.
+import { LOGO_NAVY, LOGO_NAVY_PATH, LOGO_ORANGE, LOGO_ORANGE_PATH, LOGO_VIEWBOX } from "@/lib/logo";
 import { CONTACTS, OFFLINE_MESSAGE } from "@/lib/site";
 
 const html = `<!doctype html>
@@ -18,20 +19,19 @@ const html = `<!doctype html>
   .band { display: flex; height: 4px; }
   .band i { flex: 1; }
   .wrap { max-width: 42rem; margin: 0 auto; padding: 16px 24px 48px; }
-  .logo { display: flex; align-items: center; gap: 10px; color: #1f2a5c; font: 700 18px "Nanum Myeongjo", Batang, serif; }
-  h1 { margin: 72px 0 0; color: #1f2a5c; font: 700 24px/1.5 "Nanum Myeongjo", Batang, serif; }
+  .logo svg { display: block; width: auto; height: 24px; }
+  h1 { margin: 72px 0 0; color: #1d2088; font: 700 24px/1.5 "Nanum Myeongjo", Batang, serif; }
   p { margin: 16px 0 0; color: #6f6a5f; font-size: 15px; line-height: 1.8; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-  a { padding: 10px 18px; border: 1px solid #1f2a5c; color: #1f2a5c; font-size: 14px; font-weight: 600; text-decoration: none; }
-  a.main { background: #1f2a5c; color: #fff; }
+  a { padding: 10px 18px; border: 1px solid #1d2088; color: #1d2088; font-size: 14px; font-weight: 600; text-decoration: none; }
+  a.main { background: #1d2088; color: #fff; }
 </style>
 </head>
 <body>
-<div class="band"><i style="background:#1f2a5c"></i><i style="background:#e9b824"></i><i style="background:#3f9a6b"></i><i style="background:#e0662f"></i></div>
+<div class="band"><i style="flex:3;background:${LOGO_NAVY}"></i><i style="background:${LOGO_ORANGE}"></i></div>
 <div class="wrap">
   <div class="logo">
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#e9b824" d="M0 0h8v8H0z"/><path fill="#1f2a5c" d="M10 0h8v8h-8z"/><path fill="#3f9a6b" d="M0 10h8v8H0z"/><path fill="#e0662f" d="M10 10h8v8h-8z"/></svg>
-    컬처포이즈
+    <svg viewBox="${LOGO_VIEWBOX}" role="img" aria-label="컬처포이즈"><path fill="${LOGO_NAVY}" d="${LOGO_NAVY_PATH}"/><path fill="${LOGO_ORANGE}" d="${LOGO_ORANGE_PATH}"/></svg>
   </div>
   <main>
     <h1>${OFFLINE_MESSAGE}</h1>
