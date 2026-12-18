@@ -3,8 +3,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getFieldDetail, type Program } from "@/lib/data/public";
+import { getFieldDetail, getSiteContent, type Program } from "@/lib/data/public";
 import { FIELD_KEYS, FIELD_NAMES, FIELD_STYLE, PROGRAM_STATUS_LABEL, type FieldKey } from "@/lib/site";
+import { faqOf } from "@/lib/faq";
 import { canBook } from "@/lib/programs";
 import { AskBox } from "@/components/AskBox";
 
@@ -26,7 +27,7 @@ export function FieldPage({ fieldKey }: { fieldKey: FieldKey }) {
 }
 
 export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
-  const detail = await getFieldDetail(fieldKey);
+  const [detail, content] = await Promise.all([getFieldDetail(fieldKey), getSiteContent()]);
   if (!detail) notFound();
   const { field, programs, records } = detail;
   const style = FIELD_STYLE[field.key];
@@ -86,7 +87,7 @@ export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
 
       <section aria-labelledby="ask-title">
         <SectionTitle id="ask-title" title="AI에게 물어보기" kicker="Ask" />
-        <AskBox field={field.key} />
+        <AskBox field={field.key} faq={faqOf(content, field.key)} />
       </section>
 
       <NextField current={field.key} />

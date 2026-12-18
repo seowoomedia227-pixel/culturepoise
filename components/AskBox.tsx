@@ -28,7 +28,7 @@ function saveCount(count: number) {
   }
 }
 
-export function AskBox({ field }: { field: FieldKey }) {
+export function AskBox({ field, faq }: { field: FieldKey; faq: string[] }) {
   const [status, setStatus] = useState<AskStatus | null>(null);
   const [used, setUsed] = useState(0);
   const [question, setQuestion] = useState("");
@@ -56,15 +56,14 @@ export function AskBox({ field }: { field: FieldKey }) {
 
   const left = Math.max(0, status.limit - used);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = question.trim();
-    if (!text || pending || !status) return;
+  // 보냈으면 true. 질문 버튼을 눌렀을 때 쓰던 글이 지워지지 않도록, 입력 칸은 부르는 쪽에서 비운다.
+  async function ask(text: string): Promise<boolean> {
+    if (!text || pending || !status) return false;
 
     // 다른 탭에서 쓴 횟수와 자정이 지난 것까지 반영해 다시 센다
     const current = readCount();
     setUsed(current);
-    if (current >= status.limit) return;
+    if (current >= status.limit) return false;
 
     setPending(true);
     setMessage("");
@@ -78,7 +77,7 @@ export function AskBox({ field }: { field: FieldKey }) {
       });
       if (res.status === 503) {
         setStatus({ ...status, available: false });
-        return;
+        return false;
       }
       if (!res.ok) throw new Error();
       const answer = (await res.json()) as AskAnswer;
@@ -86,12 +85,18 @@ export function AskBox({ field }: { field: FieldKey }) {
       saveCount(next);
       setUsed(next);
       setResult({ ...answer, question: text });
-      setQuestion("");
+      return true;
     } catch {
       setMessage("답변을 받지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+      return false;
     } finally {
       setPending(false);
     }
+  }
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (await ask(question.trim())) setQuestion("");
   }
 
   async function report() {
@@ -138,6 +143,20 @@ export function AskBox({ field }: { field: FieldKey }) {
         <Notice text="오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용하시거나 아래 연락처로 문의해 주세요" />
       ) : (
         <form onSubmit={onSubmit}>
+          <ul aria-label="자주 묻는 질문" className="mb-5 flex flex-wrap gap-2 empty:hidden">
+            {faq.map((item) => (
+              <li key={item}>
+                <button
+                  type="button"
+                  onClick={() => ask(item)}
+                  disabled={pending}
+                  className="border border-navy/30 bg-white px-3.5 py-2 text-left text-sm text-navy hover:border-navy disabled:opacity-40"
+                >
+                  {item}
+                </button>
+              </li>
+            ))}
+          </ul>
           <label htmlFor="ask-question" className="text-sm leading-relaxed text-muted">
             이 분야의 프로그램과 이력에 대해 궁금한 점을 적어 주세요.
           </label>
