@@ -1,24 +1,72 @@
 # 컬처포이즈 앱
 
-컬처포이즈(대표 박향미)의 활동 분야를 소개하고 문의로 연결하는 반응형 웹앱입니다.
+**사람과 지역의 이야기를 발견하고, 교육과 출판, 콘텐츠로 연결합니다.**
+
+컬처포이즈(대표 박향미)가 하는 일을 한곳에서 소개하고, 방문자의 질문에 AI가 답하는 반응형 웹앱입니다.
+
+👉 **앱 열기: https://culturepoise.vercel.app**
+
+## 왜 만들었나요
+
+컬처포이즈의 활동은 출판, 공예 교육, 로컬콘텐츠, AI까지 다양하지만 정보가 블로그 곳곳에 흩어져 있어 한눈에 알기 어려웠습니다. 대표는 같은 질문에 매번 직접 답해야 했습니다. 이 앱은 활동을 네 분야로 정리해 보여 주고, 자주 묻는 질문에는 AI가 대신 답해 꼭 필요한 문의만 대표에게 이어지게 합니다.
+
+## 주요 기능
+
+**방문자**
+
+- 활동 분야 4개 소개: 도서출판·출판기획 / 공예·문화예술교육 / 로컬굿즈·로컬콘텐츠 기획 / AI 융합 콘텐츠
+- 분야별 이력과 프로그램 보기 ('운영 중 / 개발 예정' 표시)
+- 어느 방문자 화면에서든 전화·문자·이메일·블로그로 바로 연락
+- 분야별 AI 질문: 등록된 공개 자료 안에서만 3문장 이내로 답하고, 모르는 내용은 지어내지 않고 연락처로 안내
+- 자주 묻는 질문 버튼, '답변이 틀렸어요' 평가
+- 스마트폰 홈 화면에 설치(PWA), 인터넷이 끊기면 안내 화면 표시
+
+**관리자 (대표 1명)**
+
+- 프로그램, 이력·저서, 소개 문구의 추가·수정·삭제와 공개등급 지정
+- AI 상담 켜기/끄기, 하루 질문 수 설정, 테스트 질문, 답변 평가 통계
+- 자료 백업 내려받기
+
+## 안전하게 만들기 위해 지킨 것
+
+- 방문자의 이름·연락처와 질문 원문을 저장하지 않습니다.
+- 관리자 전용 자료는 자료 창고의 접근 규칙과 서버 코드에서 이중으로 막아 방문자 화면과 AI에 내보내지 않습니다.
+- API 키와 접속 정보는 서버에서만 쓰고, 저장소에 올리지 않습니다.
+- AI 답변은 서버가 다시 검사합니다. 자료에 없는 금액, 예약 확정, 할인 약속이 든 답은 연락처 안내로 바꿉니다.
+- 질문은 브라우저당 하루 20번, 앱 전체 하루 100번으로 제한합니다.
+- 로그인을 여러 번 틀리면 5분 동안 막습니다.
+
+## 사용한 기술
+
+| 구분 | 기술 |
+|---|---|
+| 웹앱 | Next.js, React, TypeScript, Tailwind CSS |
+| 자료 저장과 관리자 로그인 | Supabase |
+| AI 답변 | OpenAI GPT-6 Luna |
+| 테스트 | Vitest |
+| 배포 | Vercel |
 
 ## 문서
 
-- [PRD.md](PRD.md): 무엇을 만드는지 (서비스 기획서)
+- [PRD.md](PRD.md): 무엇을 왜 만드는지 (서비스 기획서)
 - [PLAN.md](PLAN.md): 어떤 순서로 만드는지 (작업 계획)
-- [CLAUDE.md](CLAUDE.md): 작업 규칙
+- [docs/launch-check.md](docs/launch-check.md): 공개 전 검수 기록
+- [docs/ai-exam.md](docs/ai-exam.md): AI 정답률 시험지
 - [BACKUP.md](BACKUP.md): 백업·복구와 관리자 계정 만들기
+- [CLAUDE.md](CLAUDE.md): AI와 함께 작업할 때의 규칙
 
-## 실행
+## 내 컴퓨터에서 실행하기
+
+1. 접속 정보를 `.env`와 `.env.local`에 넣습니다. 이름은 아래와 같고, 값은 저장소에 올리지 않습니다.
+   - `.env`: `OPENAI_API_KEY`
+   - `.env.local`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+2. Supabase 프로젝트에 `supabase/migrations`의 구조를 적용합니다.
+3. 아래 명령을 실행하고 http://localhost:3000 을 엽니다.
 
 ```
 npm install
 npm run dev
 ```
-
-브라우저에서 http://localhost:3000 을 엽니다. 관리자 화면은 http://localhost:3000/admin 입니다.
-
-## 명령어
 
 | 명령어 | 하는 일 |
 |---|---|
@@ -26,23 +74,16 @@ npm run dev
 | `npm run build` | 배포용으로 만들어 보기 |
 | `npm test` | 핵심 동작 테스트 |
 | `npm run check:public` | 방문자에게 관리자 전용 자료가 보이지 않는지 점검 (시험 자료를 넣었다가 지움) |
+| `npm run ai:exam` | AI 정답률 시험 (질문한 만큼 비용이 듦) |
 | `npm run admin:create -- 이메일` | 관리자 계정 만들기 (처음 한 번) |
-| `npm run backup:restore -- 파일` | 백업 파일로 되돌리기 (BACKUP.md 참고) |
+| `npm run backup:restore -- "파일 경로"` | 백업 파일로 되돌리기 ([BACKUP.md](BACKUP.md) 참고) |
 
 ## 폴더 구조
 
 - `app/(site)`: 방문자 화면 (첫 화면, 분야 4개, 개인정보 안내)
 - `app/admin`: 관리자 화면
+- `app/api`: AI 질문과 답변 평가
 - `components`: 화면 부품
-- `lib`: 자료 읽기, 로그인 확인, 입력 검사
+- `lib`: 자료 읽기, AI 답변 규칙과 검사, 로그인 확인, 입력 검사
 - `supabase/migrations`: 자료 창고 구조와 처음 자료
 - `scripts`: 점검·관리 명령
-
-## 비밀 값 파일
-
-두 파일 모두 커밋하지 않습니다(`.gitignore`의 `.env*`). 값은 채팅이나 문서에 적지 않습니다.
-
-- `.env`: 대표가 직접 넣는 서비스 토큰 (`SUPABASE_ACCESS_TOKEN`, `VERCEL_TOKEN`, `OPENAI_API_KEY` 등)
-- `.env.local`: Supabase 프로젝트를 만들 때 받은 접속 정보 (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` 등)
-
-Next.js는 두 파일을 모두 자동으로 읽습니다.
