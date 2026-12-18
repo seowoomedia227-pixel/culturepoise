@@ -19,7 +19,7 @@ export default async function Home() {
   return (
     <div className="space-y-14">
       {/* 표지 */}
-      <section>
+      <section className="rise">
         <p className="kicker">Local Content · Publishing · Craft</p>
         <h1 className="mt-5 font-serif text-[1.9rem] font-bold leading-[1.35] tracking-tight text-navy sm:text-[2.3rem]">
           {content.tagline}
@@ -35,7 +35,7 @@ export default async function Home() {
 
       {/* 대표 숫자 띠 */}
       {highlights.length > 0 && (
-        <section aria-label="대표 이력" className="border-y border-rule py-6">
+        <section aria-label="대표 이력" className="rise rise-2 border-y border-rule py-6">
           <dl className="grid grid-cols-3 divide-x divide-rule text-center">
             {highlights.map(({ value, label }) => (
               <div key={label} className="px-2">
@@ -49,7 +49,7 @@ export default async function Home() {
       )}
 
       {/* 활동 분야 목차 */}
-      <section aria-labelledby="fields-title">
+      <section aria-labelledby="fields-title" className="rise rise-3">
         <div className="flex items-baseline justify-between">
           <h2 id="fields-title" className="font-serif text-xl font-bold text-navy">
             활동 분야
@@ -61,7 +61,7 @@ export default async function Home() {
             const style = FIELD_STYLE[field.key];
             return (
               <li key={field.key} className="border-b border-rule">
-                <Link href={`/${field.key}`} className="group flex items-start gap-5 py-6 transition-colors">
+                <Link href={`/${field.key}`} className="group -mx-3 flex items-start gap-5 px-3 py-6 transition-colors hover:bg-paper-deep/70">
                   <span className={`font-serif text-sm font-bold tabular-nums ${style.text}`}>{style.number}</span>
                   <span className="flex-1">
                     <span className="flex items-center gap-2">
@@ -83,14 +83,27 @@ export default async function Home() {
         </ol>
       </section>
 
+      {/* 인용문: 컬처포이즈가 일하는 방식 (대표 소개글을 요약한 문장) */}
+      <figure className="py-2 text-center">
+        <span className="block font-serif text-5xl leading-none text-mustard" aria-hidden>
+          “
+        </span>
+        <blockquote className="mx-auto -mt-2 max-w-md font-serif text-xl leading-[1.7] text-navy">
+          책을 쓰고, 공예를 가르치고,
+          <br />
+          지역의 이야기를 기록합니다.
+        </blockquote>
+        <figcaption className="mt-4 text-xs tracking-[0.18em] text-muted">— 박향미</figcaption>
+      </figure>
+
       {/* 디지털 명함 */}
-      <section className="bg-paper-deep px-6 py-7 text-center">
-        <p className="font-serif text-base text-ink">연락처를 저장해 두시겠어요?</p>
+      <section className="bg-navy px-6 py-8 text-center text-white">
+        <p className="font-serif text-base">연락처를 저장해 두시겠어요?</p>
         <a
           href={DIGITAL_CARD_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 border-b border-navy pb-0.5 text-sm font-semibold text-navy hover:opacity-70"
+          className="mt-3 inline-flex items-center gap-1.5 border-b border-mustard pb-0.5 text-sm font-semibold text-mustard hover:opacity-80"
         >
           디지털 명함 보기 <span aria-hidden>↗</span>
         </a>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getFieldDetail, type Program } from "@/lib/data/public";
-import { FIELD_KEYS, FIELD_STYLE, PROGRAM_STATUS_LABEL, isFieldKey } from "@/lib/site";
+import { FIELD_KEYS, FIELD_STYLE, PROGRAM_STATUS_LABEL, isFieldKey, type FieldKey } from "@/lib/site";
 import { canBook } from "@/lib/programs";
 
 export function generateStaticParams() {
@@ -43,13 +43,20 @@ async function FieldDetail({ params }: { params: PageProps<"/[field]">["params"]
 
   return (
     <article className="space-y-14">
-      <header>
+      <header className="rise relative">
+        {/* 잡지 장 번호처럼 크게 깔리는 숫자 */}
+        <span
+          className={`pointer-events-none absolute -top-6 right-0 font-serif text-[7rem] font-bold leading-none opacity-[0.08] select-none ${style.text}`}
+          aria-hidden
+        >
+          {style.number}
+        </span>
         <p className="flex items-center gap-2">
           <span className={`font-serif text-sm font-bold tabular-nums ${style.text}`}>{style.number}</span>
           <span className="h-px w-6 bg-rule" aria-hidden />
           <span className="kicker text-muted!">Field</span>
         </p>
-        <h1 className="mt-4 font-serif text-[2rem] font-bold leading-tight tracking-tight text-navy">{field.name}</h1>
+        <h1 className="relative mt-4 font-serif text-[2rem] font-bold leading-tight tracking-tight text-navy">{field.name}</h1>
         <p className="mt-4 font-serif text-lg leading-relaxed text-ink">{field.summary}</p>
         {field.intro && (
           <p className={`mt-6 border-l-2 pl-4 text-[15px] leading-[1.9] text-muted ${borderColor(field.key)}`}>
@@ -86,7 +93,36 @@ async function FieldDetail({ params }: { params: PageProps<"/[field]">["params"]
           </ul>
         )}
       </section>
+
+      <NextField current={field.key} />
     </article>
+  );
+}
+
+// 글 끝의 '다음 분야' 링크: 잡지를 넘기듯 네 분야를 차례로 둘러볼 수 있게 한다
+const FIELD_NAMES: Record<FieldKey, string> = {
+  publishing: "도서출판·출판기획",
+  craft: "공예·문화예술교육",
+  local: "로컬굿즈·로컬콘텐츠 기획",
+  ai: "AI 융합 콘텐츠",
+};
+
+function NextField({ current }: { current: FieldKey }) {
+  const next = FIELD_KEYS[(FIELD_KEYS.indexOf(current) + 1) % FIELD_KEYS.length];
+  const style = FIELD_STYLE[next];
+  return (
+    <Link href={`/${next}`} className="group block border-t border-ink/80 pt-5">
+      <span className="kicker text-muted!">Next</span>
+      <span className="mt-2 flex items-center justify-between gap-4">
+        <span className="font-serif text-lg font-bold text-ink group-hover:text-navy">
+          <span className={`mr-2 text-sm tabular-nums ${style.text}`}>{style.number}</span>
+          {FIELD_NAMES[next]}
+        </span>
+        <span className="text-muted transition-transform group-hover:translate-x-1 group-hover:text-navy" aria-hidden>
+          →
+        </span>
+      </span>
+    </Link>
   );
 }
 
