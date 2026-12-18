@@ -55,6 +55,14 @@ describe("답변 검사", () => {
     expect(answer.endsWith(FEE_NOTICE)).toBe(true);
     expect(answer).toBe(shorten(answer));
   });
+  it("수강료와 변동 안내가 한 문장이어도 금액이 남고, 안내는 한 번만 나온다", () => {
+    const both = "수강료는 1인 25,000원이며, 변동될 수 있으니 확정은 대표에게 문의해 주세요.";
+    expect(check(both).answer).toBe(both);
+    expect(check("수강료는 1인 25,000원이고 변동될 수 있어요.").answer).toBe(
+      `수강료는 1인 25,000원이고 변동될 수 있어요. ${FEE_NOTICE}`,
+    );
+    expect(check(`수강료는 1인 25,000원이에요. ${FEE_NOTICE}`).answer).toBe(`수강료는 1인 25,000원이에요. ${FEE_NOTICE}`);
+  });
   it("자료에 없는 금액, 예약 확정, 주소·전화번호가 든 답은 연락처 안내로 바꾼다", () => {
     for (const bad of [
       "수강료는 10,000원이에요.",

@@ -1,15 +1,25 @@
 // 백업 파일로 자료 되돌리기 (개발 담당이 BACKUP.md 순서대로 실행)
 // 사용법:
-//   미리 보기: npm run backup:restore -- 백업파일.json
-//   실제 적용: npm run backup:restore -- 백업파일.json --apply
+//   미리 보기: npm run backup:restore -- "백업파일 경로"
+//   실제 적용: npm run backup:restore -- "백업파일 경로" --apply
+// 백업 파일에는 관리자 전용 자료가 들어 있어, 실수로 커밋되지 않도록 프로젝트 폴더 밖에 있는 파일만 받는다.
 // 백업 파일에 있는 내용으로 덮어쓰고, 백업 이후 새로 생긴 프로그램·이력은 지운다.
 import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 
 const file = process.argv[2];
 const apply = process.argv.includes("--apply");
 if (!file) {
-  console.error("백업 파일 경로를 적어 주세요. 예: npm run backup:restore -- culturepoise-backup-2026-12-18.json");
+  console.error("백업 파일 경로를 적어 주세요. 예: npm run backup:restore -- ../culturepoise-backup-2026-12-18.json");
+  process.exit(1);
+}
+
+const projectDir = fileURLToPath(new URL("..", import.meta.url));
+const fromProject = path.relative(projectDir, path.resolve(file));
+if (!path.isAbsolute(fromProject) && fromProject.split(path.sep)[0] !== "..") {
+  console.error("백업 파일이 프로젝트 폴더 안에 있어요. 실수로 커밋되지 않도록 바탕화면처럼 폴더 밖으로 옮긴 뒤 다시 실행해 주세요.");
   process.exit(1);
 }
 

@@ -8,6 +8,9 @@ export const MAX_CHARS = 300;
 export const FALLBACK = "정확한 내용은 대표님께 직접 문의해 주세요. 아래 연락처로 연락하실 수 있어요.";
 export const FEE_NOTICE = "수강료는 변동될 수 있으니 확정은 대표에게 문의해 주세요.";
 
+// AI가 이미 변동 가능성과 문의를 함께 안내했는지
+const HAS_FEE_NOTICE = /변동(?:될|\s*가능).*문의/;
+
 const AMOUNT = /\d[\d,]*\s*(?:[만천]\s*)*원/g;
 const PHONE = /(?<!\d)0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/;
 const LINK_OR_EMAIL = /https?:\/\/|www\.|[\w.+-]+@[\w-]+\.\w+/i;
@@ -43,8 +46,10 @@ export function checkAnswer(raw: unknown, detail: FieldDetail): Omit<AskAnswer, 
     const normalize = (s: string) => s.replace(/[\s,]/g, "");
     const known = (buildContext(detail).match(AMOUNT) ?? []).map(normalize);
     if (amounts.some((a) => !known.includes(normalize(a)))) return FAIL;
-    const body = sentencesOf(answer).filter((s) => !s.includes("변동")).join(" ");
-    text = `${shorten(body, MAX_SENTENCES - 1, MAX_CHARS - FEE_NOTICE.length - 1)} ${FEE_NOTICE}`.trim();
+    // 변동 안내만 있는 문장은 빼고 정해진 문구로 바꾼다. 금액이 함께 든 문장은 금액이 사라지지 않게 남긴다.
+    const body = sentencesOf(answer).filter((s) => !s.includes("변동") || s.match(AMOUNT)).join(" ");
+    text = shorten(body, MAX_SENTENCES - 1, MAX_CHARS - FEE_NOTICE.length - 1);
+    if (!HAS_FEE_NOTICE.test(text)) text = `${text} ${FEE_NOTICE}`;
   }
 
   if (guide === "booking") {

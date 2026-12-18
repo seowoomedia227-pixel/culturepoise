@@ -31,6 +31,7 @@ export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
   if (!detail) notFound();
   const { field, programs, records } = detail;
   const style = FIELD_STYLE[field.key];
+  const faq = faqOf(content, field.key, [...programs.map((p) => p.name), ...records.map((r) => r.title)]);
 
   return (
     <article className="space-y-14">
@@ -87,7 +88,7 @@ export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
 
       <section aria-labelledby="ask-title">
         <SectionTitle id="ask-title" title="AI에게 물어보기" kicker="Ask" />
-        <AskBox field={field.key} faq={faqOf(content, field.key)} />
+        <AskBox field={field.key} faq={faq} />
       </section>
 
       <NextField current={field.key} />

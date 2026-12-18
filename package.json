@@ -10,7 +10,7 @@
     "test": "vitest run",
     "check:public": "node --env-file=.env.local scripts/check-public-access.mjs",
     "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
-    "ai:exam": "node scripts/ai-exam.mjs",
+    "ai:exam": "node --env-file=.env.local scripts/ai-exam.mjs",
     "backup:restore": "node --env-file=.env.local scripts/restore-backup.mjs"
   },
   "dependencies": {
