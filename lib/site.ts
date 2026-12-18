@@ -40,3 +40,6 @@ export const PROGRAM_STATUS_LABEL = {
   active: "운영 중",
   planned: "개발 예정",
 } as const;
+
+// 인터넷이 끊겼을 때 안내 문구 (PRD 4번)
+export const OFFLINE_MESSAGE = "최신 프로그램 정보를 확인할 수 없습니다";

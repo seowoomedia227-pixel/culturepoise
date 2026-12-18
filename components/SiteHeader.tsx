@@ -1,6 +1,7 @@
 // 화면 맨 위 머리: 명함 로고 4색 띠 + 로고. 방문자 화면과 관리자 화면이 함께 쓴다.
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
+import { OfflineNotice } from "@/components/OfflineNotice";
 
 export function SiteHeader({ right }: { right?: ReactNode }) {
   return (
@@ -15,6 +16,7 @@ export function SiteHeader({ right }: { right?: ReactNode }) {
         <Logo />
         {right ?? <span className="text-[10px] tracking-[0.22em] text-muted">CULTURE POISE</span>}
       </div>
+      <OfflineNotice />
     </header>
   );
 }
