@@ -1,0 +1,59 @@
+// AI 답변 검사: 지시문만 믿지 않고, 서버가 규칙을 어긴 답을 걸러 낸 뒤 화면으로 보낸다.
+import { canBook } from "@/lib/programs";
+import { buildContext, type FieldDetail } from "@/lib/ai/prompt";
+import type { AskAnswer } from "@/lib/ai/types";
+
+export const MAX_SENTENCES = 3;
+export const MAX_CHARS = 300;
+export const FALLBACK = "정확한 내용은 대표님께 직접 문의해 주세요. 아래 연락처로 연락하실 수 있어요.";
+export const FEE_NOTICE = "수강료는 변동될 수 있으니 확정은 대표에게 문의해 주세요.";
+
+const AMOUNT = /\d[\d,]*\s*(?:[만천]\s*)*원/g;
+const PHONE = /(?<!\d)0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/;
+const LINK_OR_EMAIL = /https?:\/\/|www\.|[\w.+-]+@[\w-]+\.\w+/i;
+const BOOKED = /예약(?:이|을|은)?\s*(?:확정|완료|접수)\s*(?:되었|됐|했|하였|해\s*드렸|되셨|해\s*드리겠|하겠)/;
+
+function sentencesOf(text: string): string[] {
+  // "2026. 12. 18."처럼 숫자 뒤의 점은 문장 끝으로 보지 않는다
+  return text.replace(/\s+/g, " ").trim().split(/(?<=[^\d\s][.!?])\s+/).filter(Boolean);
+}
+
+// 3문장·300자 이내로 줄인다. 되도록 문장 단위로 자른다.
+export function shorten(text: string, maxSentences = MAX_SENTENCES, maxChars = MAX_CHARS): string {
+  const sentences = sentencesOf(text).slice(0, maxSentences);
+  while (sentences.length > 1 && sentences.join(" ").length > maxChars) sentences.pop();
+  const result = sentences.join(" ");
+  return result.length > maxChars ? `${result.slice(0, maxChars - 1)}…` : result;
+}
+
+const FAIL: Omit<AskAnswer, "privacyNotice"> = { answer: FALLBACK, booking: null, guide: "contact" };
+
+export function checkAnswer(raw: unknown, detail: FieldDetail): Omit<AskAnswer, "privacyNotice"> {
+  if (!raw || typeof raw !== "object") return FAIL;
+  const { answer, guide, program } = raw as Record<string, unknown>;
+  if (typeof answer !== "string" || !answer.trim()) return FAIL;
+
+  // 주소·전화번호를 쓰거나 예약을 확정해 준 답은 내보내지 않는다
+  if (LINK_OR_EMAIL.test(answer) || PHONE.test(answer) || BOOKED.test(answer)) return FAIL;
+
+  // 금액은 등록된 자료에 있는 것만 허용하고, 변동 안내 문구를 꼭 붙인다
+  const amounts = answer.match(AMOUNT) ?? [];
+  let text = shorten(answer);
+  if (amounts.length > 0) {
+    const normalize = (s: string) => s.replace(/[\s,]/g, "");
+    const known = (buildContext(detail).match(AMOUNT) ?? []).map(normalize);
+    if (amounts.some((a) => !known.includes(normalize(a)))) return FAIL;
+    const body = sentencesOf(answer).filter((s) => !s.includes("변동")).join(" ");
+    text = `${shorten(body, MAX_SENTENCES - 1, MAX_CHARS - FEE_NOTICE.length - 1)} ${FEE_NOTICE}`.trim();
+  }
+
+  if (guide === "booking") {
+    const index = typeof program === "string" ? Number(/^P(\d+)$/.exec(program)?.[1]) - 1 : -1;
+    const target = detail.programs[index];
+    if (target && canBook(target)) {
+      return { answer: text, booking: { name: target.name, url: target.booking_url! }, guide: "none" };
+    }
+    return { answer: text, booking: null, guide: "contact" };
+  }
+  return { answer: text, booking: null, guide: guide === "blog" || guide === "none" ? guide : "contact" };
+}

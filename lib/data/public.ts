@@ -65,10 +65,16 @@ export async function getSiteContent(): Promise<Record<string, string>> {
   return Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
 }
 
+// 방문자 화면용: 캐시해 두고 빠르게 보여 준다
 export async function getFieldDetail(key: FieldKey) {
   "use cache";
   cacheLife("hours");
   cacheTag(PUBLIC_CONTENT_TAG);
+  return readFieldDetail(key);
+}
+
+// AI 질문용: 캐시 없이 지금 등록된 공개 자료를 읽는다 (화면용 함수도 이것을 쓴다)
+export async function readFieldDetail(key: FieldKey) {
   const db = publicClient();
   const [field, programs, records] = await Promise.all([
     db.from("fields").select("key, name, summary, intro").eq("key", key).maybeSingle(),

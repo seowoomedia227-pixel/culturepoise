@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getFieldDetail, type Program } from "@/lib/data/public";
 import { FIELD_KEYS, FIELD_NAMES, FIELD_STYLE, PROGRAM_STATUS_LABEL, type FieldKey } from "@/lib/site";
 import { canBook } from "@/lib/programs";
+import { AskBox } from "@/components/AskBox";
 
 export async function fieldMetadata(fieldKey: FieldKey): Promise<Metadata> {
   const detail = await getFieldDetail(fieldKey);
@@ -81,6 +82,11 @@ export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="ask-title">
+        <SectionTitle id="ask-title" title="AI에게 물어보기" kicker="Ask" />
+        <AskBox field={field.key} />
       </section>
 
       <NextField current={field.key} />
