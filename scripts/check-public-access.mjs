@@ -3,8 +3,8 @@
 // 점검을 위해 서버 전용 키로 '관리자 전용' 시험 자료를 잠깐 넣었다가 지운다. 키 값은 출력하지 않는다.
 import { createClient } from "@supabase/supabase-js";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const url = process.env.SUPABASE_URL;
+const anonKey = process.env.SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !anonKey || !serviceKey) {
   console.error(".env.local에 Supabase 접속 정보가 없습니다.");
@@ -42,7 +42,7 @@ try {
   check((found ?? []).length === 0, "점검용 관리자 전용 프로그램이 방문자에게 안 보임");
 
   // 3) 설정·통계·사용량은 방문자가 읽을 수 없어야 한다
-  for (const table of ["settings", "daily_usage", "feedback_stats", "admins"]) {
+  for (const table of ["settings", "daily_usage", "feedback_stats", "admins", "login_attempts"]) {
     const { data } = await anon.from(table).select("*");
     check((data ?? []).length === 0, `${table}: 방문자가 읽은 행 ${(data ?? []).length}건`);
   }
@@ -50,6 +50,8 @@ try {
   // 4) 방문자는 질문 횟수·평가 함수를 직접 부를 수 없어야 한다
   const { error: rpcError } = await anon.rpc("try_increment_daily_usage", { p_day: "2000-01-01", p_limit: 999 });
   check(Boolean(rpcError), "방문자는 질문 횟수 함수를 직접 부를 수 없음");
+  const { error: lockError } = await anon.rpc("begin_login_attempt", { p_key: "test", p_limit: 5, p_lock_seconds: 1 });
+  check(Boolean(lockError), "방문자는 로그인 잠금 함수를 직접 부를 수 없음");
 
   // 5) 방문자는 자료를 고칠 수 없어야 한다
   await anon.from("fields").update({ name: "변조 시도" }).eq("key", "craft");

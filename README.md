@@ -43,6 +43,6 @@ npm run dev
 두 파일 모두 커밋하지 않습니다(`.gitignore`의 `.env*`). 값은 채팅이나 문서에 적지 않습니다.
 
 - `.env`: 대표가 직접 넣는 서비스 토큰 (`SUPABASE_ACCESS_TOKEN`, `VERCEL_TOKEN`, `OPENAI_API_KEY` 등)
-- `.env.local`: Supabase 프로젝트를 만들 때 받은 접속 정보 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` 등)
+- `.env.local`: Supabase 프로젝트를 만들 때 받은 접속 정보 (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` 등)
 
 Next.js는 두 파일을 모두 자동으로 읽습니다.

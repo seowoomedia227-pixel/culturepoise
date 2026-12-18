@@ -3,7 +3,7 @@
 // 필요한 정보가 링크 안에 모두 있어, 메일을 요청한 브라우저가 아니어도 열린다.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { confirmRecovery } from "@/app/admin/auth-actions";
 import { parseRecoveryHash } from "@/lib/recovery-link";
 
 export function ConfirmReset() {
@@ -20,15 +20,13 @@ export function ConfirmReset() {
     window.history.replaceState(null, "", window.location.pathname);
 
     async function confirm() {
+      const form = new FormData();
       if (tokens) {
-        const { error } = await createSupabaseBrowserClient().auth.setSession(tokens);
-        if (!error) {
-          router.replace("/admin/password");
-          router.refresh();
-          return;
-        }
+        form.set("access_token", tokens.access_token);
+        form.set("refresh_token", tokens.refresh_token);
       }
-      router.replace("/admin/login?link=expired");
+      const ok = tokens && (await confirmRecovery(form).catch(() => false));
+      router.replace(ok ? "/admin/password" : "/admin/login?link=expired");
     }
     void confirm();
   }, [router]);

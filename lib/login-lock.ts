@@ -1,20 +1,34 @@
-// 로그인 반복 실패 제한(화면 쪽): 연속 5번 틀리면 5분 동안 로그인 버튼을 잠근다.
-// Supabase 서버도 IP마다 요청 횟수를 제한하므로, 이 잠금은 그 위에 한 겹 더 두는 안내용 장치다.
-export const MAX_FAILURES = 5;
-export const LOCK_MS = 5 * 60 * 1000;
+// 로그인 반복 실패 제한(서버): 비밀번호를 확인하기 전에 자료 창고에서 시도 횟수를 센다.
+// 한 곳(IP)에서 5번, 여러 곳을 합쳐 30번 틀리면 5분 동안 잠근다. 로그인에 성공하면 처음부터 다시 센다.
+// 잠겨 있어도 '비밀번호를 잊으셨나요?' 메일로는 들어올 수 있어, 남이 일부러 잠가도 대표가 막히지 않는다.
+import "server-only";
+import { createHmac } from "node:crypto";
+import { createServiceClient } from "@/lib/supabase/service";
 
-export type LockState = { failures: number; lockedUntil: number };
+const LOCK_SECONDS = 5 * 60;
+const PER_IP = 5;
+const TOTAL = 30;
+const TOTAL_KEY = "all";
 
-export const EMPTY_LOCK: LockState = { failures: 0, lockedUntil: 0 };
-
-// 실패 한 번을 기록한 새 상태를 돌려준다
-export function recordFailure(state: LockState, now: number): LockState {
-  const failures = state.failures + 1;
-  if (failures >= MAX_FAILURES) return { failures: 0, lockedUntil: now + LOCK_MS };
-  return { failures, lockedUntil: state.lockedUntil };
+// IP 주소를 그대로 저장하지 않도록 서버만 아는 값으로 바꿔 쓴다
+function ipKey(ip: string): string {
+  return `ip:${createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY!).update(ip).digest("hex").slice(0, 32)}`;
 }
 
-// 남은 잠금 시간(밀리초). 0이면 잠겨 있지 않다.
-export function remainingLock(state: LockState, now: number): number {
-  return Math.max(0, state.lockedUntil - now);
+// 시도해도 되면 0, 잠겨 있으면 남은 초
+export async function beginLoginAttempt(ip: string): Promise<number> {
+  const db = createServiceClient();
+  for (const [p_key, p_limit] of [
+    [ipKey(ip), PER_IP],
+    [TOTAL_KEY, TOTAL],
+  ] as const) {
+    const { data, error } = await db.rpc("begin_login_attempt", { p_key, p_limit, p_lock_seconds: LOCK_SECONDS });
+    if (error) throw new Error("로그인 시도 횟수를 확인하지 못했습니다.");
+    if (data > 0) return data;
+  }
+  return 0;
+}
+
+export async function clearLoginAttempts(ip: string): Promise<void> {
+  await createServiceClient().from("login_attempts").delete().in("key", [ipKey(ip), TOTAL_KEY]);
 }

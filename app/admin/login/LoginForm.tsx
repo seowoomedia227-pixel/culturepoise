@@ -1,74 +1,35 @@
 "use client";
-// 관리자 로그인 입력 칸: 이메일 + 비밀번호. 틀린 이유(이메일/비밀번호 중 무엇)는 알려 주지 않는다.
+// 관리자 로그인 입력 칸: 이메일 + 비밀번호. 확인과 반복 실패 제한은 서버(auth-actions.ts)가 한다.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { EMPTY_LOCK, recordFailure, remainingLock, type LockState } from "@/lib/login-lock";
+import { useActionState, useState } from "react";
+import { signIn } from "@/app/admin/auth-actions";
 import { inputClass, labelClass, primaryButtonClass } from "@/components/admin/styles";
 
-const LOCK_KEY = "cp-admin-login-lock";
-
-function readLock(): LockState {
-  try {
-    return JSON.parse(localStorage.getItem(LOCK_KEY) ?? "") as LockState;
-  } catch {
-    return EMPTY_LOCK;
-  }
-}
-
 export function LoginForm() {
-  const router = useRouter();
-  const [message, setMessage] = useState("");
-  const [pending, setPending] = useState(false);
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const now = Date.now();
-    const lock = readLock();
-    const wait = remainingLock(lock, now);
-    if (wait > 0) {
-      setMessage(`로그인 시도가 너무 많아요. ${Math.ceil(wait / 60000)}분 뒤에 다시 시도해 주세요.`);
-      return;
-    }
-
-    setPending(true);
-    setMessage("");
-    const form = new FormData(event.currentTarget);
-    const { error } = await createSupabaseBrowserClient().auth.signInWithPassword({
-      email: String(form.get("email") ?? "").trim(),
-      password: String(form.get("password") ?? ""),
-    });
-    setPending(false);
-
-    if (error) {
-      const next = recordFailure(lock, now);
-      localStorage.setItem(LOCK_KEY, JSON.stringify(next));
-      setMessage(
-        error.status === 429
-          ? "로그인 시도가 너무 많아요. 잠시 뒤에 다시 시도해 주세요."
-          : "이메일 또는 비밀번호가 맞지 않아요.",
-      );
-      return;
-    }
-    localStorage.removeItem(LOCK_KEY);
-    router.replace("/admin");
-    router.refresh();
-  }
+  const [state, formAction, pending] = useActionState(signIn, null);
+  const [email, setEmail] = useState(""); // 틀렸을 때 이메일을 다시 적지 않도록 남겨 둔다
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-5">
+    <form action={formAction} className="mt-8 space-y-5">
       <label className="block">
         <span className={labelClass}>이메일</span>
-        <input name="email" type="email" required autoComplete="username" className={inputClass} />
+        <input
+          name="email"
+          type="email"
+          required
+          autoComplete="username"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          className={inputClass}
+        />
       </label>
       <label className="block">
         <span className={labelClass}>비밀번호</span>
         <input name="password" type="password" required autoComplete="current-password" className={inputClass} />
       </label>
-      {message && (
+      {!pending && state?.message && (
         <p role="alert" className="text-sm text-clay">
-          {message}
+          {state.message}
         </p>
       )}
       <button type="submit" disabled={pending} className={`${primaryButtonClass} w-full`}>
