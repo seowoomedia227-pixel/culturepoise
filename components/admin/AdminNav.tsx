@@ -7,6 +7,7 @@ const TABS = [
   { href: "/admin", label: "프로그램" },
   { href: "/admin/records", label: "이력·저서" },
   { href: "/admin/content", label: "소개 문구" },
+  { href: "/admin/ai", label: "AI 상담" },
   { href: "/admin/backup", label: "백업" },
   { href: "/admin/password", label: "비밀번호" },
 ] as const;

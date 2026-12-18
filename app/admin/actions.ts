@@ -3,10 +3,13 @@
 // ② 로그인한 관리자 자격으로 저장한다(자료 창고 접근 규칙도 한 번 더 확인).
 // 저장 후 방문자 화면 캐시를 바로 갱신해, 고친 내용이 방문자 화면에 곧바로 보이게 한다.
 import { redirect } from "next/navigation";
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { askAI } from "@/lib/ai/ask";
+import { MAX_QUESTION_LENGTH, type AskAnswer } from "@/lib/ai/types";
 import { PUBLIC_CONTENT_TAG } from "@/lib/data/public";
-import { parseField, parseProgram, parseRecord, parseSiteContent } from "@/lib/admin/validate";
+import { isFieldKey } from "@/lib/site";
+import { parseField, parseProgram, parseRecord, parseSettings, parseSiteContent } from "@/lib/admin/validate";
 
 export type ActionResult = { ok: boolean; message: string } | null;
 
@@ -83,6 +86,35 @@ export async function saveSiteContent(_prev: ActionResult, form: FormData): Prom
   if (error) return FAILED("저장");
   updateTag(PUBLIC_CONTENT_TAG);
   return SAVED;
+}
+
+export async function saveSettings(_prev: ActionResult, form: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const parsed = parseSettings(form);
+  if (!parsed.ok) return parsed;
+  const { error } = await supabase.from("settings").update(parsed.value).eq("id", 1);
+  if (error) return FAILED("저장");
+  refresh(); // 설정은 캐시하지 않으므로 관리자 화면만 새로 읽는다
+  return { ok: true, message: "저장했어요. 방문자가 질문창을 새로 열 때부터 적용돼요." };
+}
+
+export type TestResult = { ok: true; result: AskAnswer & { question: string } } | { ok: false; message: string } | null;
+
+// 테스트 질문: 방문자와 같은 처리로 답한다. 방문자 몫이 줄지 않도록 앱 전체 하루 횟수에는 넣지 않고,
+// 답변을 고친 뒤 공개하기 전에 점검할 수 있도록 AI 상담이 꺼져 있어도 쓸 수 있다.
+export async function testQuestion(_prev: TestResult, form: FormData): Promise<TestResult> {
+  await requireAdmin();
+  const field = String(form.get("field_key") ?? "");
+  const question = String(form.get("question") ?? "").trim();
+  if (!isFieldKey(field)) return { ok: false, message: "분야를 골라 주세요." };
+  if (!question || question.length > MAX_QUESTION_LENGTH) {
+    return { ok: false, message: `질문을 ${MAX_QUESTION_LENGTH}자 이내로 적어 주세요.` };
+  }
+  try {
+    return { ok: true, result: { ...(await askAI(field, question)), question } };
+  } catch {
+    return { ok: false, message: "AI가 답하지 못했어요. OpenAI 사용 한도나 키에 문제가 없는지 확인해 주세요." };
+  }
 }
 
 export async function changePassword(_prev: ActionResult, form: FormData): Promise<ActionResult> {

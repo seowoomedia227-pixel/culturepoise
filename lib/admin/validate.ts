@@ -133,3 +133,23 @@ export function parseSiteContent(form: FormData): Parsed<SiteContentInput> {
     value: { key: key as SiteContentKey, value: text(form, "value", MAX_LONG) ?? "", visibility: visibilityOf(form) },
   };
 }
+
+export type SettingsInput = { ai_enabled: boolean; per_browser_daily_limit: number; daily_total_limit: number };
+
+// AI 상담 설정: 잘못된 숫자를 조용히 고치지 않고 다시 입력하게 한다 (비용과 이어지는 값이라서)
+export function parseSettings(form: FormData): Parsed<SettingsInput> {
+  const whole = (name: string, max: number): number | null => {
+    const value = String(form.get(name) ?? "").trim();
+    return /^\d{1,6}$/.test(value) && Number(value) >= 1 && Number(value) <= max ? Number(value) : null;
+  };
+  const enabled = form.get("ai_enabled");
+  if (enabled !== "on" && enabled !== "off") return { ok: false, message: "AI 상담을 켤지 끌지 골라 주세요." };
+  const perBrowser = whole("per_browser_daily_limit", 1000);
+  if (perBrowser === null) return { ok: false, message: "브라우저당 질문 수는 1~1,000 사이 숫자로 적어 주세요." };
+  const total = whole("daily_total_limit", 100000);
+  if (total === null) return { ok: false, message: "앱 전체 질문 수는 1~100,000 사이 숫자로 적어 주세요." };
+  return {
+    ok: true,
+    value: { ai_enabled: enabled === "on", per_browser_daily_limit: perBrowser, daily_total_limit: total },
+  };
+}

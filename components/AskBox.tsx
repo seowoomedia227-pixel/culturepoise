@@ -3,7 +3,8 @@
 // AI를 쓸 수 없거나 오늘 횟수를 다 쓰면 안내와 연락처 버튼으로 바뀐다.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BlogButton, ContactButtons } from "@/components/ContactButtons";
+import { AnswerView, type AskResult } from "@/components/AnswerView";
+import { ContactButtons } from "@/components/ContactButtons";
 import { MAX_QUESTION_LENGTH, type AskAnswer, type AskStatus } from "@/lib/ai/types";
 import { countToday } from "@/lib/ask-count";
 import { kstDay } from "@/lib/kst";
@@ -27,13 +28,11 @@ function saveCount(count: number) {
   }
 }
 
-type Result = AskAnswer & { question: string };
-
 export function AskBox({ field }: { field: FieldKey }) {
   const [status, setStatus] = useState<AskStatus | null>(null);
   const [used, setUsed] = useState(0);
   const [question, setQuestion] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<AskResult | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [reported, setReported] = useState(false);
@@ -117,25 +116,7 @@ export function AskBox({ field }: { field: FieldKey }) {
         {pending && <p className="text-sm text-muted">등록된 자료를 확인하고 있어요…</p>}
         {result && (
           <div className="border border-rule bg-white/70 p-5">
-            <p className="text-sm text-muted">질문: {result.question}</p>
-            <p className="mt-3 text-[15px] leading-[1.9] text-ink">{result.answer}</p>
-            {result.privacyNotice && (
-              <p className="mt-3 text-sm text-clay">질문에 있던 개인정보는 지우고 처리했어요. 개인정보는 입력하지 마세요.</p>
-            )}
-            <div className="mt-4 empty:hidden">
-              {result.booking && (
-                <a
-                  href={result.booking.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 bg-navy px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-                >
-                  {result.booking.name} 네이버 예약 <span aria-hidden>↗</span>
-                </a>
-              )}
-              {result.guide === "contact" && <ContactButtons />}
-              {result.guide === "blog" && <BlogButton />}
-            </div>
+            <AnswerView result={result} />
             <div className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-3 text-xs text-muted">
               <span>AI가 만든 답변이라 틀릴 수 있어요.</span>
               {reported ? (

@@ -14,14 +14,20 @@ async function readSettings() {
   return data;
 }
 
+// 오늘 앱 전체에서 쓴 질문 수
+export async function getTodayUsage(): Promise<number> {
+  const { data, error } = await createServiceClient()
+    .from("daily_usage")
+    .select("count")
+    .eq("day", kstDay())
+    .maybeSingle();
+  if (error) throw new Error("질문 수를 읽지 못했습니다.");
+  return data?.count ?? 0;
+}
+
 // 질문창을 열 때: 지금 쓸 수 있는지와 브라우저당 하루 횟수
 export async function getAskStatus(): Promise<AskStatus> {
-  const [settings, usage] = await Promise.all([
-    readSettings(),
-    createServiceClient().from("daily_usage").select("count").eq("day", kstDay()).maybeSingle(),
-  ]);
-  if (usage.error) throw new Error("질문 수를 읽지 못했습니다.");
-  const used = usage.data?.count ?? 0;
+  const [settings, used] = await Promise.all([readSettings(), getTodayUsage()]);
   return {
     available: settings.ai_enabled && used < settings.daily_total_limit,
     limit: settings.per_browser_daily_limit,
