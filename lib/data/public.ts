@@ -1,0 +1,96 @@
+// 방문자 화면용 자료 읽기: 로그인 없는 공개 키(anon)로 '방문자 공개' 자료만 읽는다.
+// 관리자 전용 자료는 자료 창고의 접근 규칙(RLS)에서 막히고, 여기서도 공개 자료만 한 번 더 골라 이중으로 막는다.
+// 공개 자료만 다루므로 캐시해도 안전하다. 관리자가 자료를 저장하면 'public-content' 태그로 캐시를 갱신한다.
+import { cacheLife, cacheTag } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
+import type { FieldKey } from "@/lib/site";
+
+export const PUBLIC_CONTENT_TAG = "public-content";
+
+export type Field = {
+  key: FieldKey;
+  name: string;
+  summary: string;
+  intro: string;
+};
+
+export type Program = {
+  id: string;
+  field_key: FieldKey;
+  name: string;
+  description: string;
+  target: string | null;
+  capacity: string | null;
+  duration: string | null;
+  fee: string | null;
+  status: "active" | "planned";
+  booking_url: string | null;
+};
+
+export type CareerRecord = {
+  id: string;
+  field_key: FieldKey;
+  title: string;
+  detail: string;
+};
+
+function publicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error("Supabase 접속 정보가 없습니다. .env.local을 확인하세요.");
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+export async function getFields(): Promise<Field[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLIC_CONTENT_TAG);
+  const { data, error } = await publicClient()
+    .from("fields")
+    .select("key, name, summary, intro")
+    .order("sort_order");
+  if (error) throw new Error(`분야를 불러오지 못했습니다: ${error.message}`);
+  return data as Field[];
+}
+
+export async function getSiteContent(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLIC_CONTENT_TAG);
+  const { data, error } = await publicClient()
+    .from("site_content")
+    .select("key, value")
+    .eq("visibility", "public");
+  if (error) throw new Error(`소개 문구를 불러오지 못했습니다: ${error.message}`);
+  return Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+}
+
+export async function getFieldDetail(key: FieldKey) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PUBLIC_CONTENT_TAG);
+  const db = publicClient();
+  const [field, programs, records] = await Promise.all([
+    db.from("fields").select("key, name, summary, intro").eq("key", key).maybeSingle(),
+    db
+      .from("programs")
+      .select("id, field_key, name, description, target, capacity, duration, fee, status, booking_url")
+      .eq("field_key", key)
+      .eq("visibility", "public")
+      .order("sort_order"),
+    db
+      .from("records")
+      .select("id, field_key, title, detail")
+      .eq("field_key", key)
+      .eq("visibility", "public")
+      .order("sort_order"),
+  ]);
+  const error = field.error ?? programs.error ?? records.error;
+  if (error) throw new Error(`분야 자료를 불러오지 못했습니다: ${error.message}`);
+  if (!field.data) return null;
+  return {
+    field: field.data as Field,
+    programs: (programs.data ?? []) as Program[],
+    records: (records.data ?? []) as CareerRecord[],
+  };
+}
