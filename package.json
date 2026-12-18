@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "check:public": "node --env-file=.env.local scripts/check-public-access.mjs"
+    "check:public": "node --env-file=.env.local scripts/check-public-access.mjs",
+    "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
+    "backup:restore": "node --env-file=.env.local scripts/restore-backup.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
@@ -16,7 +18,8 @@
     "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
