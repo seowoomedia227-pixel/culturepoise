@@ -38,7 +38,12 @@ function publicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error("Supabase 접속 정보가 없습니다. .env.local을 확인하세요.");
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient(url, key, {
+    auth: { persistSession: false },
+    // 자료 창고의 응답은 저장하지 않는다. 저장은 아래 'use cache' 함수에서만 한다.
+    // (응답까지 저장하면, 비공개로 바꾼 자료가 다음 배포 때 옛 응답에서 되살아날 수 있다)
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  });
 }
 
 export async function getFields(): Promise<Field[]> {
