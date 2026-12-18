@@ -1,54 +1,98 @@
-// 첫 화면: 한 줄 소개, 활동 분야 카드 4개, 디지털 명함 링크
+// 첫 화면: 잡지 표지처럼 — 큰 명조 소개, 대표 숫자 띠, 번호 붙은 활동 분야 목차, 디지털 명함 링크
 import Link from "next/link";
 import { getFields, getSiteContent } from "@/lib/data/public";
 import { DIGITAL_CARD_URL, FIELD_STYLE } from "@/lib/site";
-import { FieldIcon } from "@/components/FieldIcon";
+
+// "숫자|설명" 줄들을 숫자 띠 항목으로 바꾼다
+function parseHighlights(text: string | undefined) {
+  return (text ?? "")
+    .split("\n")
+    .map((line) => line.split("|").map((s) => s.trim()))
+    .filter(([value, label]) => value && label)
+    .map(([value, label]) => ({ value, label }));
+}
 
 export default async function Home() {
   const [fields, content] = await Promise.all([getFields(), getSiteContent()]);
+  const highlights = parseHighlights(content.highlights);
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <p className="text-sm font-medium text-[#e0662f]">로컬콘텐츠 기획 · 출판 · 공예교육</p>
-        <h1 className="mt-2 text-2xl font-bold leading-snug text-[#1f2a5c]">{content.tagline}</h1>
-        {content.intro && <p className="mt-3 text-[15px] leading-relaxed text-zinc-600">{content.intro}</p>}
-        {content.representative && <p className="mt-4 text-sm text-zinc-500">{content.representative}</p>}
+    <div className="space-y-14">
+      {/* 표지 */}
+      <section>
+        <p className="kicker">Local Content · Publishing · Craft</p>
+        <h1 className="mt-5 font-serif text-[1.9rem] font-bold leading-[1.35] tracking-tight text-navy sm:text-[2.3rem]">
+          {content.tagline}
+        </h1>
+        {content.intro && <p className="mt-6 text-[15px] leading-[1.9] text-muted">{content.intro}</p>}
+        {content.representative && (
+          <p className="mt-6 flex items-center gap-3 text-sm text-ink">
+            <span className="h-px w-8 bg-ink/40" aria-hidden />
+            {content.representative}
+          </p>
+        )}
       </section>
 
+      {/* 대표 숫자 띠 */}
+      {highlights.length > 0 && (
+        <section aria-label="대표 이력" className="border-y border-rule py-6">
+          <dl className="grid grid-cols-3 divide-x divide-rule text-center">
+            {highlights.map(({ value, label }) => (
+              <div key={label} className="px-2">
+                <dt className="sr-only">{label}</dt>
+                <dd className="font-serif text-2xl font-bold text-navy sm:text-3xl">{value}</dd>
+                <dd className="mt-1 text-xs tracking-wide text-muted">{label}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {/* 활동 분야 목차 */}
       <section aria-labelledby="fields-title">
-        <h2 id="fields-title" className="mb-3 text-lg font-bold text-[#1f2a5c]">
-          활동 분야
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {fields.map((field) => (
-            <li key={field.key}>
-              <Link
-                href={`/${field.key}`}
-                className="flex h-full items-start gap-4 rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-md"
-              >
-                <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${FIELD_STYLE[field.key].tile}`}>
-                  <FieldIcon fieldKey={field.key} className={`size-6 ${FIELD_STYLE[field.key].accent}`} />
-                </span>
-                <span>
-                  <span className="block font-bold text-[#1f2a5c]">{field.name}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-zinc-600">{field.summary}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="flex items-baseline justify-between">
+          <h2 id="fields-title" className="font-serif text-xl font-bold text-navy">
+            활동 분야
+          </h2>
+          <span className="kicker text-muted!">Contents</span>
+        </div>
+        <ol className="mt-5 border-t border-ink/80">
+          {fields.map((field) => {
+            const style = FIELD_STYLE[field.key];
+            return (
+              <li key={field.key} className="border-b border-rule">
+                <Link href={`/${field.key}`} className="group flex items-start gap-5 py-6 transition-colors">
+                  <span className={`font-serif text-sm font-bold tabular-nums ${style.text}`}>{style.number}</span>
+                  <span className="flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className={`size-1.5 rounded-full ${style.dot}`} aria-hidden />
+                      <span className="font-serif text-lg font-bold text-ink group-hover:text-navy">{field.name}</span>
+                    </span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-muted">{field.summary}</span>
+                  </span>
+                  <span
+                    className="mt-1 text-muted transition-transform group-hover:translate-x-1 group-hover:text-navy"
+                    aria-hidden
+                  >
+                    →
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
-      <section className="text-center">
+      {/* 디지털 명함 */}
+      <section className="bg-paper-deep px-6 py-7 text-center">
+        <p className="font-serif text-base text-ink">연락처를 저장해 두시겠어요?</p>
         <a
           href={DIGITAL_CARD_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-full border border-[#1f2a5c]/20 bg-white px-4 py-2 text-sm font-medium text-[#1f2a5c] hover:bg-zinc-50"
+          className="mt-3 inline-flex items-center gap-1.5 border-b border-navy pb-0.5 text-sm font-semibold text-navy hover:opacity-70"
         >
-          디지털 명함 보기
-          <span aria-hidden>↗</span>
+          디지털 명함 보기 <span aria-hidden>↗</span>
         </a>
       </section>
     </div>

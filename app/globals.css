@@ -1,11 +1,31 @@
 @import "tailwindcss";
 
-/* 한글이 잘 보이는 기본 글꼴 (추가 설치 없이 기기에 있는 글꼴을 쓴다) */
+/* 디자인 방향: 책·잡지 같은 품격 — 따뜻한 종이색 바탕, 명조 제목, 넓은 여백, 얇은 구분선 */
 @theme inline {
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif-kr), "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+
+  --color-paper: #faf7f1;      /* 바탕 종이색 */
+  --color-paper-deep: #f3eee4; /* 한 단계 짙은 종이색 */
+  --color-ink: #23252f;        /* 본문 글자 */
+  --color-muted: #6f6a5f;      /* 보조 글자 */
+  --color-rule: #e4ddcf;       /* 구분선 */
+  --color-navy: #1f2a5c;       /* 명함 로고 남색 */
+  --color-mustard: #e9b824;    /* 명함 로고 노랑 */
+  --color-forest: #3f9a6b;     /* 명함 로고 초록 */
+  --color-clay: #e0662f;       /* 명함 로고 주황 */
 }
 
 body {
   font-family: var(--font-sans);
   word-break: keep-all;
+}
+
+/* 작은 영문 머리글 (잡지의 섹션 표시) */
+.kicker {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-clay);
 }

@@ -20,12 +20,12 @@ export function isFieldKey(value: string): value is FieldKey {
   return (FIELD_KEYS as readonly string[]).includes(value);
 }
 
-// 명함의 파스텔 아이콘 색을 따른다
-export const FIELD_STYLE: Record<FieldKey, { tile: string; accent: string }> = {
-  publishing: { tile: "bg-[#fde8ec]", accent: "text-[#c2415d]" },
-  craft: { tile: "bg-[#fff4d6]", accent: "text-[#b7791f]" },
-  local: { tile: "bg-[#dff3ea]", accent: "text-[#2f7d57]" },
-  ai: { tile: "bg-[#e3efff]", accent: "text-[#2f5fb3]" },
+// 분야마다 명함 로고의 네 가지 색 중 하나를 표시 색으로 쓴다
+export const FIELD_STYLE: Record<FieldKey, { dot: string; text: string; number: string }> = {
+  publishing: { dot: "bg-navy", text: "text-navy", number: "01" },
+  craft: { dot: "bg-mustard", text: "text-[#a77f06]", number: "02" },
+  local: { dot: "bg-forest", text: "text-forest", number: "03" },
+  ai: { dot: "bg-clay", text: "text-clay", number: "04" },
 };
 
 export const PROGRAM_STATUS_LABEL = {
