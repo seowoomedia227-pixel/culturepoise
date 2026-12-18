@@ -1,13 +1,6 @@
 // 관리자 양식에서 반복해서 쓰는 입력 칸들
-import { FIELD_KEYS, PROGRAM_STATUS_LABEL } from "@/lib/site";
+import { FIELD_KEYS, FIELD_NAMES, PROGRAM_STATUS_LABEL } from "@/lib/site";
 import { inputClass, labelClass } from "@/components/admin/styles";
-
-export const FIELD_LABEL = {
-  publishing: "도서출판·출판기획",
-  craft: "공예·문화예술교육",
-  local: "로컬굿즈·로컬콘텐츠 기획",
-  ai: "AI 융합 콘텐츠",
-} as const;
 
 export function TextInput({
   name,
@@ -71,7 +64,7 @@ export function FieldSelect({ defaultValue }: { defaultValue?: string }) {
       <select name="field_key" defaultValue={defaultValue ?? "publishing"} className={inputClass}>
         {FIELD_KEYS.map((key) => (
           <option key={key} value={key}>
-            {FIELD_LABEL[key]}
+            {FIELD_NAMES[key]}
           </option>
         ))}
       </select>

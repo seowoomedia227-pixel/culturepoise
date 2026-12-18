@@ -36,9 +36,13 @@ export default async function Home() {
       {/* 대표 숫자 띠 */}
       {highlights.length > 0 && (
         <section aria-label="대표 이력" className="rise rise-2 border-y border-rule py-6">
-          <dl className="grid grid-cols-3 divide-x divide-rule text-center">
-            {highlights.map(({ value, label }) => (
-              <div key={label} className="px-2">
+          {/* 칸 수는 항목 개수에 맞춘다 (한 줄에 최대 4칸) */}
+          <dl
+            className="grid divide-x divide-rule text-center"
+            style={{ gridTemplateColumns: `repeat(${Math.min(highlights.length, 4)}, minmax(0, 1fr))` }}
+          >
+            {highlights.map(({ value, label }, i) => (
+              <div key={i} className="px-2">
                 <dt className="sr-only">{label}</dt>
                 <dd className="font-serif text-2xl font-bold text-navy sm:text-3xl">{value}</dd>
                 <dd className="mt-1 text-xs tracking-wide text-muted">{label}</dd>
@@ -83,18 +87,18 @@ export default async function Home() {
         </ol>
       </section>
 
-      {/* 인용문: 컬처포이즈가 일하는 방식 (대표 소개글을 요약한 문장) */}
-      <figure className="py-2 text-center">
-        <span className="block font-serif text-5xl leading-none text-mustard" aria-hidden>
-          “
-        </span>
-        <blockquote className="mx-auto -mt-2 max-w-md font-serif text-xl leading-[1.7] text-navy">
-          책을 쓰고, 공예를 가르치고,
-          <br />
-          지역의 이야기를 기록합니다.
-        </blockquote>
-        <figcaption className="mt-4 text-xs tracking-[0.18em] text-muted">— 박향미</figcaption>
-      </figure>
+      {/* 인용문: 소개글의 문장을 그대로 크게 보여 준다 (관리자 화면 '소개 문구'에서 고친다) */}
+      {content.quote && (
+        <figure className="py-2 text-center">
+          <span className="block font-serif text-5xl leading-none text-mustard" aria-hidden>
+            “
+          </span>
+          <blockquote className="mx-auto -mt-2 max-w-md font-serif text-xl leading-[1.7] text-navy">
+            {content.quote}
+          </blockquote>
+          <figcaption className="mt-4 text-xs tracking-[0.12em] text-muted">컬처포이즈 소개글에서</figcaption>
+        </figure>
+      )}
 
       {/* 디지털 명함 */}
       <section className="bg-navy px-6 py-8 text-center text-white">

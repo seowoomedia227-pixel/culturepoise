@@ -1,6 +1,7 @@
 // 없는 주소로 들어왔을 때 보여 주는 화면
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 
 export default function NotFound() {
   return (
@@ -14,6 +15,7 @@ export default function NotFound() {
           첫 화면으로
         </Link>
       </main>
+      <SiteFooter />
     </>
   );
 }

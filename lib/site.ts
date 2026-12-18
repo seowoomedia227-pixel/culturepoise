@@ -20,6 +20,14 @@ export function isFieldKey(value: string): value is FieldKey {
   return (FIELD_KEYS as readonly string[]).includes(value);
 }
 
+// 분야 이름 (고정). 화면 어디서든 이 목록을 쓴다.
+export const FIELD_NAMES: Record<FieldKey, string> = {
+  publishing: "도서출판·출판기획",
+  craft: "공예·문화예술교육",
+  local: "로컬굿즈·로컬콘텐츠 기획",
+  ai: "AI 융합 콘텐츠",
+};
+
 // 분야마다 명함 로고의 네 가지 색 중 하나를 표시 색으로 쓴다
 export const FIELD_STYLE: Record<FieldKey, { dot: string; text: string; number: string }> = {
   publishing: { dot: "bg-navy", text: "text-navy", number: "01" },

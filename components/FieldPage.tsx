@@ -1,42 +1,31 @@
-// 분야 상세 화면: 잡지 기사처럼 — 번호·분야 이름, 소개, 이력, 프로그램(운영 중 / 개발 예정, 예약 링크)
+// 분야 상세 화면 본문: 잡지 기사처럼 — 번호·분야 이름, 소개, 이력, 프로그램(운영 중 / 개발 예정, 예약 링크)
+// 분야는 4개로 고정이라 주소도 4개(/publishing, /craft, /local, /ai)만 만든다. 그 밖의 주소는 404가 된다.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getFieldDetail, type Program } from "@/lib/data/public";
-import { FIELD_KEYS, FIELD_STYLE, PROGRAM_STATUS_LABEL, isFieldKey, type FieldKey } from "@/lib/site";
+import { FIELD_KEYS, FIELD_NAMES, FIELD_STYLE, PROGRAM_STATUS_LABEL, type FieldKey } from "@/lib/site";
 import { canBook } from "@/lib/programs";
 
-export function generateStaticParams() {
-  return FIELD_KEYS.map((field) => ({ field }));
-}
-
-export async function generateMetadata({ params }: PageProps<"/[field]">): Promise<Metadata> {
-  const { field } = await params;
-  if (!isFieldKey(field)) return {};
-  const detail = await getFieldDetail(field);
+export async function fieldMetadata(fieldKey: FieldKey): Promise<Metadata> {
+  const detail = await getFieldDetail(fieldKey);
   return detail ? { title: detail.field.name, description: detail.field.summary } : {};
 }
 
-// 화면 틀(뒤로 가기 링크)은 바로 보여 주고, 주소에 따라 달라지는 분야 내용은 Suspense 안에서 불러온다
-// (이 버전 Next.js의 '즉시 이동' 규칙: params는 Suspense 안에서 읽어야 한다)
-export default function FieldPage({ params }: PageProps<"/[field]">) {
+// 화면 전체: 목차로 돌아가는 링크 + 기사 본문
+export function FieldPage({ fieldKey }: { fieldKey: FieldKey }) {
   return (
     <div className="space-y-8">
       <Link href="/" className="inline-flex items-center gap-1.5 text-xs tracking-wide text-muted hover:text-ink">
         <span aria-hidden>←</span> 활동 분야 목차
       </Link>
-      <Suspense fallback={<div className="h-64 animate-pulse bg-paper-deep" aria-label="불러오는 중" />}>
-        <FieldDetail params={params} />
-      </Suspense>
+      <FieldArticle fieldKey={fieldKey} />
     </div>
   );
 }
 
-async function FieldDetail({ params }: { params: PageProps<"/[field]">["params"] }) {
-  const { field: key } = await params;
-  if (!isFieldKey(key)) notFound();
-  const detail = await getFieldDetail(key);
+export async function FieldArticle({ fieldKey }: { fieldKey: FieldKey }) {
+  const detail = await getFieldDetail(fieldKey);
   if (!detail) notFound();
   const { field, programs, records } = detail;
   const style = FIELD_STYLE[field.key];
@@ -100,13 +89,6 @@ async function FieldDetail({ params }: { params: PageProps<"/[field]">["params"]
 }
 
 // 글 끝의 '다음 분야' 링크: 잡지를 넘기듯 네 분야를 차례로 둘러볼 수 있게 한다
-const FIELD_NAMES: Record<FieldKey, string> = {
-  publishing: "도서출판·출판기획",
-  craft: "공예·문화예술교육",
-  local: "로컬굿즈·로컬콘텐츠 기획",
-  ai: "AI 융합 콘텐츠",
-};
-
 function NextField({ current }: { current: FieldKey }) {
   const next = FIELD_KEYS[(FIELD_KEYS.indexOf(current) + 1) % FIELD_KEYS.length];
   const style = FIELD_STYLE[next];

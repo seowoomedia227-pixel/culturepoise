@@ -120,7 +120,7 @@ export function parseField(form: FormData): Parsed<FieldInput> {
 }
 
 // 소개 문구는 정해진 항목만 고칠 수 있다
-export const SITE_CONTENT_KEYS = ["tagline", "intro", "representative", "highlights"] as const;
+export const SITE_CONTENT_KEYS = ["tagline", "intro", "representative", "highlights", "quote"] as const;
 export type SiteContentKey = (typeof SITE_CONTENT_KEYS)[number];
 
 export type SiteContentInput = { key: SiteContentKey; value: string; visibility: Visibility };
@@ -132,10 +132,4 @@ export function parseSiteContent(form: FormData): Parsed<SiteContentInput> {
     ok: true,
     value: { key: key as SiteContentKey, value: text(form, "value", MAX_LONG) ?? "", visibility: visibilityOf(form) },
   };
-}
-
-// 재설정 링크의 '다음 화면' 주소: 관리자 화면 안의 주소만 허용한다 (외부 사이트로 보내는 것을 막음)
-export function safeAdminPath(next: string | null): string {
-  if (!next || !next.startsWith("/admin") || next.startsWith("//") || next.includes("\\")) return "/admin";
-  return next;
 }

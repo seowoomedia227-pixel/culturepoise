@@ -19,6 +19,11 @@ const CONTENT_LABEL: Record<SiteContentKey, { label: string; hint?: string; rows
     hint: "한 줄에 하나씩 '숫자|설명' 형식으로 적어 주세요. 예: 30여 권|저서",
     rows: 4,
   },
+  quote: {
+    label: "첫 화면 인용문",
+    hint: "소개글에 있는 문장을 그대로 적어 주세요. 비워 두면 인용문이 보이지 않아요.",
+    rows: 2,
+  },
 };
 
 export default function ContentPage() {

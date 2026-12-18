@@ -2,7 +2,7 @@
 // 비밀번호 재설정 메일 요청. 등록된 이메일인지 아닌지는 알려 주지 않는다 (같은 안내 문구).
 import Link from "next/link";
 import { useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { requestPasswordReset } from "@/lib/supabase/browser";
 import { inputClass, labelClass, primaryButtonClass } from "@/components/admin/styles";
 
 export default function ForgotPage() {
@@ -15,9 +15,7 @@ export default function ForgotPage() {
     setPending(true);
     setMessage("");
     const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
-    const { error } = await createSupabaseBrowserClient().auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/admin/auth/callback?next=/admin/password`,
-    });
+    const { error } = await requestPasswordReset(email);
     setPending(false);
     if (error?.status === 429) {
       setMessage("메일 요청이 너무 많아요. 한 시간쯤 뒤에 다시 시도해 주세요.");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProgram, parseSiteContent, safeAdminPath } from "./validate";
+import { parseProgram, parseSiteContent } from "./validate";
 
 function form(values: Record<string, string>) {
   const f = new FormData();
@@ -34,14 +34,5 @@ describe("소개 문구 입력 검사", () => {
   it("정해진 항목만 고칠 수 있다", () => {
     expect(parseSiteContent(form({ key: "tagline", value: "소개" })).ok).toBe(true);
     expect(parseSiteContent(form({ key: "secret", value: "x" })).ok).toBe(false);
-  });
-});
-
-describe("재설정 후 이동 주소", () => {
-  it("관리자 화면 안으로만 보낸다", () => {
-    expect(safeAdminPath("/admin/password")).toBe("/admin/password");
-    expect(safeAdminPath("https://evil.example")).toBe("/admin");
-    expect(safeAdminPath("//evil.example")).toBe("/admin");
-    expect(safeAdminPath(null)).toBe("/admin");
   });
 });

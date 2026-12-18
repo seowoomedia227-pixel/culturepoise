@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 // 로그인 없이 열려야 하는 관리자 주소
-const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/forgot", "/admin/auth/callback"];
+const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/forgot", "/admin/auth/confirm"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

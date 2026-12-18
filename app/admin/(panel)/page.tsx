@@ -2,11 +2,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { FIELD_KEYS, PROGRAM_STATUS_LABEL } from "@/lib/site";
+import { FIELD_KEYS, FIELD_NAMES, PROGRAM_STATUS_LABEL } from "@/lib/site";
 import { deleteProgram, saveProgram } from "@/app/admin/actions";
 import { ActionForm, DeleteButton } from "@/components/admin/ActionForm";
 import {
-  FIELD_LABEL,
   FieldSelect,
   StatusSelect,
   TextArea,
@@ -15,6 +14,7 @@ import {
   VisibilityTag,
 } from "@/components/admin/Fields";
 import { AdminLoading } from "@/components/admin/Loading";
+import { formatDate } from "@/lib/admin/format";
 
 export const metadata: Metadata = { title: "프로그램 관리" };
 
@@ -31,6 +31,7 @@ type ProgramRow = {
   visibility: "public" | "admin";
   booking_url: string | null;
   sort_order: number;
+  updated_at: string;
 };
 
 export default function ProgramsPage() {
@@ -45,7 +46,7 @@ async function ProgramsEditor() {
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase
     .from("programs")
-    .select("id, field_key, name, description, target, capacity, duration, fee, status, visibility, booking_url, sort_order")
+    .select("id, field_key, name, description, target, capacity, duration, fee, status, visibility, booking_url, sort_order, updated_at")
     .order("sort_order");
   if (error) return <p className="text-sm text-clay">프로그램을 불러오지 못했어요. 새로고침해 주세요.</p>;
   const programs = (data ?? []) as ProgramRow[];
@@ -64,7 +65,7 @@ async function ProgramsEditor() {
         return (
           <section key={key}>
             <h2 className="border-b border-rule pb-2 font-serif text-lg font-bold text-ink">
-              {FIELD_LABEL[key]} <span className="text-sm font-normal text-muted">({list.length})</span>
+              {FIELD_NAMES[key]} <span className="text-sm font-normal text-muted">({list.length})</span>
             </h2>
             {list.length === 0 ? (
               <p className="py-4 text-sm text-muted">등록된 프로그램이 없어요.</p>
@@ -77,6 +78,7 @@ async function ProgramsEditor() {
                         <span className="font-semibold text-ink">{program.name}</span>
                         <span className="text-xs text-muted">{PROGRAM_STATUS_LABEL[program.status]}</span>
                         <VisibilityTag visibility={program.visibility} />
+                        <span className="ml-auto text-xs text-muted">최종 수정 {formatDate(program.updated_at)}</span>
                         {program.booking_url && <span className="text-xs text-forest">예약 링크 있음</span>}
                       </summary>
                       <div className="mt-4 space-y-4">
